@@ -1,5 +1,5 @@
-"""The numbers of the text of the passport: a true minus sign, small parameters of laws by their significant digits and a
-sensible precision of a capacity."""
+"""The numbers of the text of the passport: a true minus sign, small parameters of laws by their significant digits, a
+sensible precision of a capacity and of a capacity with its error."""
 
 from __future__ import annotations
 
@@ -8,6 +8,8 @@ import math
 _SUPERSCRIPT = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
 #: Below this size a small parameter is written by a power of ten rather than by a long row of zeros.
 _POWER_BELOW = 1e-4
+#: From this size on a capacity and its error are written with a common power of ten.
+_COMMON_POWER_FROM = 1e6
 
 
 def number(value: float, digits: int = 2) -> str:
@@ -52,3 +54,20 @@ def size(value: float) -> str:
     if value >= 100.0:
         return f"{value:,.0f}"
     return number(value, 1)
+
+
+def with_error(value: float, error: float) -> str:
+    """Write a capacity with its error: both with one precision, from a million on with a common power of ten.
+
+    Args:
+        value: The capacity.
+        error: Its half-width.
+    """
+    if max(value, error) >= _COMMON_POWER_FROM:
+        power = math.floor(math.log10(value))
+        scale = 10.0**power
+        mark = str(power).translate(_SUPERSCRIPT)
+        return f"({value / scale:,.1f} ± {error / scale:,.1f})·10{mark}"
+    if value >= 100.0:
+        return f"{value:,.0f} ± {error:,.0f}"
+    return f"{number(value, 1)} ± {number(error, 1)}"

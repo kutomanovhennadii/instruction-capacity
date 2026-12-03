@@ -17,6 +17,10 @@
   "vocab_id": "v1_intersection",
   "vocab_hash": "sha256:5a91097540bec6584f7ffc94bffb4e5a6a2a9087f28828fa44d7214ccfa75906",
   "tariff": null,
+  "purchased": {
+    "first": "2026-10-28",
+    "last": "2026-11-16"
+  },
   "files": {
     "points-001.jsonl.gz": "55c720154cc2922331104c9ff5f4cc339c83223ba8ff07c99123f19f72bf17fd",
     "points-002.jsonl.gz": "8efeeda29be2c9d79c7550e0714d2939224adb7a182908895bcf512810fdd718",

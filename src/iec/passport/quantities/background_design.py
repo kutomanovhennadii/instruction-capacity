@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -22,7 +22,7 @@ from iec.answer_validator import KIND_MATCHED, AlignedAnswer
 from iec.contracts import RuleTable, SourceText
 from iec.infrastructure.exceptions import ContractViolationError
 from iec.passport.trials.design.folded_design import VariableDesign
-from iec.passport.trials.layout.axis_bins import axis_density_bin, axis_density_reference
+from iec.passport.trials.layout.axis_bins import axis_density_bin, axis_density_p, axis_density_reference
 from iec.passport.trials.layout.bin_layout import BinLayout
 
 #: Equal bins of the share of the answer; the reference bin is the last tenth.
@@ -94,13 +94,17 @@ def background_cells(
 
 @dataclass
 class BinTally:
-    """An accumulator of a bin: counts, the weights of requests with failures, a weighted centre."""
+    """An accumulator of a bin: counts, the weights of requests with failures, a weighted centre.
+
+    ``points`` - the requests with trials in the bin.
+    """
 
     trials: float = 0.0
     failures: float = 0.0
     weighted: float = 0.0
     total: float = 0.0
     failing: dict[str, float] | None = None
+    points: int = 0
 
     def add(self, key: str, weight: float, trials: float, failures: float, value: float) -> None:
         """Add the trials of a request to the bin.
@@ -112,6 +116,7 @@ class BinTally:
             failures: Its failures in the bin.
             value: The value of the axis of the request, averaged with the weight of its trials.
         """
+        self.points += 1
         self.trials += trials
         self.failures += failures
         self.weighted += weight * trials
@@ -140,13 +145,28 @@ class BinTally:
 
 @dataclass(frozen=True, slots=True, eq=False)
 class AnswerShareDesign:
-    """The folded matrix of model V-(s/v)-PM and the tallies of its bins by axis."""
+    """The folded matrix of model V-(s/v)-PM and the tallies of its bins by axis.
+
+    ``bounds`` - the bounds of every bin by axis and name.
+    """
 
     design: VariableDesign
     bins: dict[str, dict[str, BinTally]]
     centers: dict[str, dict[str, float]]
     references: dict[str, str]
     largest_words: int
+    bounds: dict[str, dict[str, tuple[float, float]]] = field(default_factory=dict)
+
+
+def _bin_bounds(layout: BinLayout, letter: str, number: int) -> tuple[float, float]:
+    """Return the bounds of a bin of F: words, shares of the answer, density or rules."""
+    if letter == "q":
+        return (number - 1) / SHARE_BINS, number / SHARE_BINS
+    if letter == "P":
+        return axis_density_p(layout, number)
+    bounds = layout.volume_bounds if letter == "V" else layout.row_bounds
+    lower, upper = bounds[min(number, len(bounds)) - 1]
+    return float(lower), float(upper)
 
 
 def answer_share_design(
@@ -219,6 +239,10 @@ def answer_share_design(
         "P": {name: tally.mean for name, tally in tallies["P"].items()},
         "M": {name: math.exp(tally.mean) for name, tally in tallies["M"].items()},
     }
+    bounds = {
+        letter: {name: _bin_bounds(layout, letter, int(name.rsplit("_", 1)[1])) for name in tallies[letter]}
+        for letter in "VqPM"
+    }
     design = VariableDesign(
         variable="F",
         x=x,
@@ -237,4 +261,5 @@ def answer_share_design(
         centers=centers,
         references=references,
         largest_words=largest,
+        bounds=bounds,
     )

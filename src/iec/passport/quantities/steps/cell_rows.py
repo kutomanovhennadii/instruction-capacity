@@ -1,8 +1,8 @@
 """The rows of the cells of the length × word-number grid: raw, minus the shift, the law, the counts.
 
 A row of a cell publishes its coefficient with its own half-width, the same minus the shift of the
-grid with the half-width of the difference, the law of the grid at the cell and the counts of the
-cell; a cell without a coefficient is ``excluded``. P_sync and H publish their grids so; the law of
+grid with the half-width of the difference, the law of the grid at the cell, the bounds of its bins
+(``words`` of the text and ``s_words`` of the answer) and the counts of the cell; a cell without a coefficient is ``excluded``. P_sync and H publish their grids so; the law of
 the grid is the formula of the model of each, and the section gives it.
 """
 
@@ -16,6 +16,7 @@ import numpy as np
 from iec.passport.fitting.variable_fit import VariableFit
 from iec.passport.laws.law_rows import HALF, half_width
 from iec.passport.trials.design.folded_design import GridCell, VariableDesign
+from iec.passport.trials.layout.axis_bins import position_bounds
 
 
 def cell_rows(
@@ -48,8 +49,10 @@ def cell_rows(
             "v_bin": cell.v_bin,
             "s_bin": cell.s_bin,
             "words": [cell.lower_words, cell.upper_words],
+            "s_words": list(position_bounds(cell.s_bin)),
             "x": point["x"],
             "u": point["u"],
+            "points": cell.points,
             "trials": cell.trials,
             "failures": cell.failures,
             "requests": cell.points_with_failures,

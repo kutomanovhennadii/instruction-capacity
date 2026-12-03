@@ -42,17 +42,34 @@ POINTS = [
 WEIGHTS = {"a": 1.0, "b": 1.0}
 
 
-def test_sync_design_has_passport_names_and_keeps_every_place() -> None:
+def test_sync_design_crosses_the_rules_and_the_density_and_keeps_every_place() -> None:
     design = build_design(POINTS, "P_sync", LAYOUT, WEIGHTS)
 
-    assert design.names == ("vs_4_1", "vs_4_2", "vs_4_3", "p_bin_5", "m_bin_3", "m_bin_4")
-    assert (design.trials.sum(), design.failures.sum()) == (40.0, 5.0)
-    assert [(cell.name, cell.trials, cell.failures) for cell in design.cells] == [
-        ("vs_4_1", 10, 1),
-        ("vs_4_2", 10, 0),
-        ("vs_4_3", 20, 4),
+    # Point a is in the cell m-bin 4, p-bin 3, the reference of the axes has no rows, so the most populated pair is the reference: it
+    # has no column, the other pair has one.
+    assert design.names == ("vs_4_1", "vs_4_2", "vs_4_3", "mp_3_5")
+    assert design.cross_reference == (4, 3)
+    assert [(cell.name, cell.trials, cell.failures, cell.points) for cell in design.cross] == [
+        ("mp_3_5", 10, 0, 1),
+        ("mp_4_3", 30, 5, 1),
     ]
+    assert design.abscissae["mp_3_5"] == pytest.approx({"m": 4.0, "p": 1.0})
+    assert (design.trials.sum(), design.failures.sum()) == (40.0, 5.0)
     assert (design.axes["P"].reference, design.axes["M"].reference) == (3, 1)
+
+
+def test_the_columns_of_the_crossed_axes_do_not_exist() -> None:
+    design = build_design(POINTS, "P_sync", LAYOUT, WEIGHTS)
+    assert not [name for name in design.names if name.startswith(("p_bin_", "m_bin_"))]
+    # H keeps the bins of its axes: only P_sync crosses them.
+    assert any(name.startswith("p_bin_") for name in build_design(POINTS, "H", LAYOUT, WEIGHTS).names)
+
+
+def test_every_cell_counts_the_requests_with_trials() -> None:
+    design = build_design(POINTS, "H", LAYOUT, WEIGHTS)
+    cells = {cell.name: cell for cell in design.cells}
+    assert cells["vs_4_1"].points == 1
+    assert {item.name: item.points for item in design.axes["M"].bins} == {"m_bin_3": 1, "m_bin_4": 1}
 
 
 def test_rule_design_pools_rule_numbers_by_doubling() -> None:

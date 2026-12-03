@@ -31,6 +31,19 @@ def no_slope_row(key: str) -> dict[str, Any]:
     return {"key": key, "level": LEVEL, "method": "law", "value": None, "status": STATUS_NO_SLOPE}
 
 
+#: A capacity whose law falls but reaches the level only past ``2⁴⁰`` rules: the passport writes «more than 10¹²».
+STATUS_BEYOND_RANGE = "beyond_range"
+
+
+def beyond_range_row(key: str) -> dict[str, Any]:
+    """Return the row of a capacity whose root lies past the end of the search.
+
+    Args:
+        key: The name of the capacity.
+    """
+    return {"key": key, "level": LEVEL, "method": "law", "value": None, "status": STATUS_BEYOND_RANGE}
+
+
 def root_capacity_row(
     key: str,
     function: Callable[[np.ndarray], float],

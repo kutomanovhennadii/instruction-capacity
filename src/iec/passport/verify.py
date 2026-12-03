@@ -17,6 +17,7 @@ not choose is compared by the name of the form alone: a fit at the edge of its c
 on one machine and not on another, and the chosen law and its numbers stay the same. For the same
 reason the number of steps of a fit is not compared: it is the path of the optimizer, not its result,
 and a fit near its stopping rule takes a step more or less on another machine with the same numbers.
+The facts of the build of a passport, its day and the version of the code, are not compared either.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from iec.infrastructure.exceptions import IECError
 from iec.model_client import MockTokenizer
 from iec.passport.laws.forms.law_assignment import LawAssignment
 from iec.passport.measurement_files import (
+    BUILT_KEY,
     points_names,
     read_description,
     read_passport_data,
@@ -192,7 +194,10 @@ def _check_passport(
 ) -> CheckResult:
     """Check 4: the passport recomputed from the points equals the published one."""
     try:
-        published = read_passport_data(directory)
+        # The day and the version of a build are its own facts: a recomputed passport has none.
+        published = {
+            key: value for key, value in read_passport_data(directory).items() if key != BUILT_KEY
+        }
         name = str((published.get("model") or {}).get("experiment_id", directory.name))
         trials = measurement_trials(description, records, executor=executor)
         recomputed = build_passport_data(

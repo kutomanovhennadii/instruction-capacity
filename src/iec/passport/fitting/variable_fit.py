@@ -231,6 +231,7 @@ class VariableFitter:
             fitter=GlmmFitter(build_sparse_design(rows), self._quadrature),
             run_keys=run_keys,
             loads=loads,
+            names=names,
         )
         state = ChainState()
         reached: FitPath | None = None

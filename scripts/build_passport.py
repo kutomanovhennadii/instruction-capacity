@@ -17,8 +17,8 @@ computed in a pool of ``--workers`` processes (by default one per processor; 1 -
 the passport is the same either way. With ``--save-fits`` the command also writes the saved fit of
 the passport, the first stage of its three quantities (``iec.passport.fit_store``); with
 ``--from-fits`` it reads one instead of the points and recomputes only the laws, the levels, the
-capacities and the document, in seconds, the same passport to the last digit. Progress lines go to
-the standard output. The model is not called. Exit code: 0 - the passport is written; 1 - an error of
+capacities and the document, in seconds, the same passport to the last digit. The passport says when
+it was built and by which version of the code. Progress lines go to the standard output. The model is not called. Exit code: 0 - the passport is written; 1 - an error of
 the bench, printed to stderr.
 """
 
@@ -38,8 +38,9 @@ from iec.passport.document.charts.figure_plan import load_figure_plan
 from iec.passport.document.renderer import write_documents
 from iec.passport.fit_store import read_passport_fits, write_passport_fits
 from iec.passport.laws.forms.law_assignment import build_law_assignment, load_law_assignment_config
-from iec.passport.measurement_files import read_description, read_points, write_passport_data
+from iec.passport.measurement_files import BUILT_KEY, read_description, read_points, write_passport_data
 from iec.passport.passport_data import (
+    build_facts,
     calculation_pool,
     measurement_trials,
     passport_fits,
@@ -139,7 +140,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             if args.save_fits is not None:
                 write_passport_fits(fits, args.save_fits.resolve())
-        passport = passport_from_fits(fits, assignment, progress)
+        passport = {**passport_from_fits(fits, assignment, progress), BUILT_KEY: build_facts()}
         out_dir.mkdir(parents=True, exist_ok=True)
         data_path = write_passport_data(passport, out_dir)
         passport_md, figures = write_documents(passport, out_dir, assignment, plan)

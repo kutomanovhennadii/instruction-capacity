@@ -12,6 +12,7 @@ from iec.passport.laws.forms.hyperbolic_forms import (
     AsymptoticHyperbolicForm,
     FractionalHyperbolicForm,
     HyperbolicForm,
+    SharedLineHyperbolicForm,
     SlantedHyperbolicForm,
     TwoSlopeHyperbolicForm,
 )
@@ -173,3 +174,13 @@ def test_the_parameters_that_may_be_held_and_their_names() -> None:
     assert SlantedHyperbolicForm().parameters == ("mu", "kappa", "corner", "omega")
     assert TwoSlopeHyperbolicForm().parameters == ("mu", "kappa", "corner", "omega", "beta")
     assert AsymptoticHyperbolicForm().parameters == ("kappa", "lambda", "omega", "mu")
+
+
+def test_the_shared_line_hyperbola_is_the_two_asymptote_one_with_ten_starts() -> None:
+    x = np.linspace(0.0, 9.0, 10)
+    params = np.array([-2.0, 6.0, 0.5, 1.0])
+    shared = SharedLineHyperbolicForm()
+    np.testing.assert_array_equal(shared.value(params, x), AsymptoticHyperbolicForm().value(params, x))
+    assert len(shared.starts(x, shared.value(params, x))) == 10
+    assert shared.held_candidates == (2,)
+    assert shared.limit(params) == 1.0

@@ -1,8 +1,9 @@
 """The passport document: ``passport.md`` from the passport dictionary.
 
-The document opens with the part that a user reads: the capacities of the three quantities and the
-standard stress test. Then comes the part that a specialist checks: the formula that combines the
-three quantities and, for every quantity, its fit, its laws, its level and the figures. It computes
+The document opens with the part that a user reads: the conditions under which the passport was made, the
+main capacities and the standard stress test. Then comes the part that a specialist checks: the formula
+that combines the three quantities with the zero point and the level of the capacities and, for every
+quantity, its fit, its laws, its level, its capacities, its bins and the figures. It computes
 nothing: every number comes from the dictionary. Every quantity has its own renderer (``sections``);
 the names of its figures come from the plan of the figures, the same plan that draws them.
 """
@@ -17,7 +18,8 @@ from iec.infrastructure.files import write_text_atomically
 from iec.passport.document.charts.figure_plan import FigurePlan
 from iec.passport.document.charts.figure_writer import figure_names, write_passport_figures
 from iec.passport.document.sections.background_text import background_lines
-from iec.passport.document.sections.capacities_text import capacities_lines
+from iec.passport.document.sections.capacities_text import main_capacities_lines, zero_point_lines
+from iec.passport.document.sections.conditions_text import conditions_lines
 from iec.passport.document.sections.rule_word_text import rule_word_lines
 from iec.passport.document.sections.stress_test_text import stress_test_lines
 from iec.passport.document.sections.sync_text import sync_lines
@@ -42,19 +44,24 @@ def render_passport(passport: Mapping[str, Any], plan: FigurePlan) -> str:
     lines = [
         f"# Passport of `{passport['model']['id']}`",
         "",
-        f"Measurement `{passport['model']['experiment_id']}`, {passport['points']:,} answered points. "
-        "The method is described in `docs/05-passport-model.md` of the repository.",
-        "",
-        *capacities_lines(passport),
+        *conditions_lines(passport),
+        *main_capacities_lines(passport),
     ]
     if "stress_test" in passport:
         lines += stress_test_lines(passport["stress_test"])
     lines += [
         "## The formula",
         "",
-        "`P_correct = P_sync · [π · H + (1 − π) · (1 − F)]`. The formula is the way to combine the three "
-        "quantities: it has no law and no capacity of its own. `π = m/D` is the replacement density.",
+        r"$$P_{\mathrm{correct}} = P_{\mathrm{sync}}\cdot\left[\pi\,H + (1 - \pi)(1 - F)\right]$$",
         "",
+        r"- $P_{\mathrm{sync}}$ — the probability that a word of the text stands on its place;",
+        "- $H$ — the probability that a rule word on its place is replaced correctly;",
+        "- $F$ — the probability of a misfire on a background word on its place;",
+        r"- $\pi = m/D$ — the replacement density: $m$ rules on $D$ distinct words.",
+        "",
+        "The formula is the way to combine the three quantities: it has no law and no capacity of its own.",
+        "",
+        *zero_point_lines(),
     ]
     for name, render in SECTION_RENDERERS:
         section = passport[name]

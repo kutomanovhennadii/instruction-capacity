@@ -35,7 +35,7 @@ A length bin and a word-number bin form a **cell of the grid** `V·S`.
 The logit of a success in trial $i$ of point $j$ is
 
 $$\begin{aligned}
-P_{\mathrm{sync}}:&\quad \eta_{ij} = VS(v, s) + P(p) + M(m) + b_j,\\
+P_{\mathrm{sync}}:&\quad \eta_{ij} = VS(v, s) + MP(m, p) + b_j,\\
 H:&\quad \eta_{ij} = VS(v, s) + P(p) + M(m) + R(r) + b_j,\\
 F:&\quad \eta_{ij} = V(v) + Q(s/v) + P(p) + M(m) + b_j,
 \end{aligned}
@@ -47,6 +47,9 @@ contributions of the text length and of the word number do not add up, because d
 costs much at the start of the answer and almost nothing deep in it. $P$, $M$, $R$, $V$ and $Q$ are
 the free coefficients of the bins of their axes. Only a rule word has a rule number, so only `H` has
 `R`.
+$MP$ is the free coefficient of a cell of the second grid of `P_sync`, number of rules × density: the contributions of the
+two do not add up there. At rare replacements the synchronization falls with the number of rules, at dense ones it
+hardly depends on it. A cell of this grid is named `M·P`.
 For `F` the deviation of a grid cell from the sum of its axes is small: the slices of the length do not
 differ in shape along the answer. So `F` has the length and the share of the answer as two separate axes.
 
@@ -58,7 +61,8 @@ other, and without the shift in the model the spread of request difficulty would
 bins describe the **median request** ($b = 0$). There is no separate intercept: the cells of the grid,
 and the length bins in `F`, carry the level. The other axes have reference bins with an implicit
 zero: the density bin of the start step `(D, n, m) = (4, 5, 1)` ($p \in [1/4, 1/2)$), the rule-count
-bin {1}, the rule-number bin {1} and the last share bin.
+bin {1}, the rule-number bin {1} and the last share bin; the grid of the number of rules and the density of `P_sync` has
+the cell of these two bins, or the most populated cell of the same rule-count bin when that cell has no points.
 
 **Exclusion.** A bin in which every trial has one outcome has no finite maximum-likelihood estimate.
 Such a bin is removed together with its trials, and the pass repeats until nothing changes. Removed
@@ -122,7 +126,6 @@ $\log_2$ of the axis, $a + b\log_2 x$, or the fractional hyperbola $c + A/(1 + x
 
 | Quantity | Text length | Density | Number of rules |
 |---|---|---|---|
-| `P_sync` | line | line | hyperbola |
 | `H` | line | line | hyperbola |
 | `F` | hyperbola | line | hyperbola |
 
@@ -144,9 +147,13 @@ its comparison lie on the two sides of the reference bin and the comparison lies
 interval, the variance by the load has turned the bin against the data: the quantity is fitted with one variance, and
 the passport names the bins (`SPREAD_AGAINST_DATA`).
 
+**The variance of `P_sync`.** `P_sync` is fitted with one variance of the shift for every measured model: the levels and the
+capacities of models fitted with different variances would not be comparable. The spread by the load and the check against
+the median request are steps of `H` and `F`.
+
 The section of a quantity names its fit method. `glmm_heterogeneous` is the
-GLMM with heterogeneous random-intercept variance, the fit with the spread by the load. `glmm` means that it did
-not converge or turned bins against the median request, and the section gives the fit with one variance. `logit` means that the shift did not converge and the plain
+GLMM with heterogeneous random-intercept variance, the fit with the spread by the load. `glmm` is the fit with one variance: that of `P_sync`, and for `H` and `F` it means that the spread by the load did
+not converge or turned bins against the median request. `logit` means that the shift did not converge and the plain
 logit is given: its numbers are not comparable with other measurements. `none` means that nothing converged: the quantity
 has no laws and no capacities.
 
@@ -171,15 +178,22 @@ $$VS(v, s) = \tfrac{1}{2}\Big[(\lambda_S + \kappa_S\ell) + \mu(u) - \sqrt{(\lamb
 
 $$\mu(u) = \mu_0 + \tfrac{\kappa_V}{2}\Big[(u - u_*) + \sqrt{(u - u_*)^2 + \omega_V^2}\Big].$$
 
-The law of the density is the same slanted hyperbola over $x = \log_2(p/2^{-10})$:
+The second grid is read the same way. A slice is a rule-count bin, its cells stand over $x = \log_2(p/2^{-10})$, and every
+slice has its own plateau $\mu_m$, the level of the slice at the vanishing density. The established curve is the hyperbola
+on two asymptotes whose falling line $\lambda_P + \kappa_P x$ and width $\omega_P$ are shared by the slices, so that at a high
+density the slices run together and the corner of a slice is set by its plateau; the binary exponential
+$\mu_m - A\cdot 2^{\gamma x}$ is its alternative:
 
-$$P(p) = \mu_P + \tfrac{\kappa_P}{2}\Big[(x - x_*) + \sqrt{(x - x_*)^2 + \omega_P^2}\Big].$$
+$$MP(m, p) = \tfrac{1}{2}\Big[(\lambda_P + \kappa_P x) + \mu_m - \sqrt{(\lambda_P + \kappa_P x - \mu_m)^2 + \kappa_P^2\omega_P^2}\Big].$$
 
-The number of rules is the line $M(m) = \lambda_M + \kappa_M \log_2 m$, as for `H` and `F`.
+The law of the number of rules $M(m)$ goes through the plateaus of the slices over $\log_2 m$: the line is established, the
+slanted hyperbola and the binary exponential are its alternatives. A slice of either grid enters the law of its levels only
+when its level is seen in its points: it has at least two measured cells, and in one of them the share of the level in the
+derivative of the curve is not below 0.05. The passport names the reason of a slice without a level.
 
 **`H`.** A slice of the grid is a curve with shared parameters and an own level $\mu_v$. The established curve is
 the binary exponential with shared $A$ and $\gamma$; the two-asymptote hyperbola and the slanted hyperbola are its
-alternatives. The levels of the slices lie on a line:
+alternatives. The levels of the slices lie on a line; a slice is determined by the same rule as a slice of `P_sync`:
 
 $$VS(v, s) = \mu_v - A \cdot 2^{\gamma\ell}, \qquad \mu_v = \mu_0 + \kappa_V u.$$
 
@@ -189,8 +203,7 @@ the right, of any sign:
 
 $$P(p) = \mu_P + \beta (x - x_*) + \tfrac{\kappa_P}{2}\Big[(x - x_*) + \sqrt{(x - x_*)^2 + \omega_P^2}\Big].$$
 
-It falls from a top to both sides, as a hill, or rises at one end, and at $\beta = 0$ it is the slanted hyperbola of
-`P_sync`. The rule number is a slanted hyperbola over $\log_2 r$, the number of rules is the line
+It falls from a top to both sides, as a hill, or rises at one end, and at $\beta = 0$ it is the slanted hyperbola. The rule number is a slanted hyperbola over $\log_2 r$, the number of rules is the line
 $M(m) = \lambda_M + \kappa_M \log_2 m$.
 
 **`F`.** The length and the number of rules are lines over $u$ and over $\log_2 m$, the share of the answer
@@ -241,9 +254,10 @@ record of every candidate and the clipped bins.
 ## 7. The level
 
 The shift of a block is the maximum of its law. For a law that falls along its axis the maximum stands at the
-zero of the axis: for the grid of `P_sync` it is $\mu_0$, the horizontal asymptote of the plateau; for the grid of
-`H` it is $\mu_0$, the level of a text of 20 words at $s \to 0$; for the density of `P_sync` it is the law
-at $p \to 0$; for the rules it is the law at $m = 1$ and $r = 1$. The law of the density of `F` can rise at rare
+zero of the axis: for the length grid of `P_sync` it is $\delta_{VS}$, the horizontal asymptote of the law of the plateau, or
+its value at 20 words when the law has no asymptote; for the grid of the number of rules and the density it is $\delta_M$,
+the law of the plateaus at one rule; for the grid of
+`H` it is $\mu_0$, the level of a text of 20 words at $s \to 0$; for the rules it is the law at $m = 1$ and $r = 1$. The law of the density of `F` can rise at rare
 replacements and have a hill: then its shift $\delta_P$ is the top of the hill, at $p^* = b/(\lvert c\rvert\ln 2)$;
 without a hill it is the law at $p = 2^{-10}$. So after the correction every contribution of these loads is a price
 and never lies above zero. The density of `H` is the exception: its two-slope hyperbola has no horizontal asymptote,
@@ -251,15 +265,15 @@ and its shift $\mu_P$ is the law at the zero of its abscissa, $p = 2^{-10}$, the
 law of the density of `H` rises from rare replacements to a hill or towards full density, its contribution after the
 correction lies above zero there. The level of a quantity is the sum of its shifts:
 
-$$\alpha_{P_{\mathrm{sync}}} = \mu_0 + \mu_P + \lambda_M, \qquad \alpha_H = \mu_0 + \mu_P + \lambda_M + \lambda_R, \qquad \alpha_F = V(20) + Q(0) + \delta_P + M(1).$$
+$$\alpha_{P_{\mathrm{sync}}} = \delta_{VS} + \delta_M, \qquad \alpha_H = \mu_0 + \mu_P + \lambda_M + \lambda_R, \qquad \alpha_F = V(20) + Q(0) + \delta_P + M(1).$$
 
 The level answers the **zero point**: a text of 20 words, the start of the answer, the density at the maximum of
-its law and one rule. For a law that falls from rare replacements this density goes to zero; for the law of the
+its law and one rule. For `P_sync` and for a law that falls from rare replacements this density goes to zero; for the law of the
 density of `F` with a hill it is the best density of the model; for the density of `H` it is $p = 2^{-10}$.
 Moving the shifts into the level
 is a calibration, not a change of the model: the prediction of every trial stays the same. The figures
-of a passport show every axis before this correction, as the coefficients of the fit, and after it,
-minus the shift of the axis.
+of a passport and the tables of its bins show every axis and every grid after this correction, minus the shift of the axis
+or of the grid.
 
 ## 8. Capacities
 
@@ -282,19 +296,22 @@ capacities only through the laws, which it keeps unbiased.
 |---|---|---|---|
 | `H` | instruction | the root of $-\kappa_M\log_2 m + \int_1^m [R(1) - R(r)]\,dr = \alpha$ | rules |
 | `H` | fatigue | the word number at which the full law of the grid reaches zero at the shortest text holding the word, $v = s$ | words |
-| `P_sync` | instruction | $-\kappa_M\log_2 m = \alpha$, as for `F`; none when the 95% interval of $\kappa_M$ reaches zero | rules |
-| `P_sync` | fatigue | the word at which the full law of the grid at $p \to 0$ reaches zero, $v = s$: the root of the same curve as the other capacities of the grid, not its slanted asymptote; none when the law stays above zero up to $2^{40}$ words, as when the plateau rises with the length faster than the slices fall | words |
+| `P_sync` | instruction | the root of $\alpha + [M(m) - M(1)] = 0$ by the law of the plateaus of the slices of the number of rules; none when that law does not fall over its slices within its 95% interval; more than $10^{12}$ when the root lies past $2^{40}$ rules | rules |
+| `P_sync` | fatigue | the word at which the full law of the length grid at one rule and the vanishing density reaches zero, $v = s$: the root of the same curve as the other capacities of the grid, not its slanted asymptote; none when the law stays above zero up to $2^{40}$ words, as when the plateau rises with the length faster than the slices fall | words |
 | `F` | instruction | $-\kappa_M\log_2 m = \alpha$; a background word has no rule number | rules |
 | `F` | fatigue | the number of the last word of a text of the same length: the root of $\alpha - [Q(0) - Q(1)] + [V(s) - V(20)] = 0$ | words |
 
-By the law, `P_sync` has an instruction capacity only when its law of the number of rules falls beyond its errors: when the 95% interval of $\kappa_M$ reaches zero, the data do not bound the capacity from above, and the passport gives none.
+By the law, `P_sync` has an instruction capacity only when its law of the number of rules falls beyond its errors: when the 95% interval of its fall from one rule to its last slice reaches zero, the data do not bound the capacity from above, and the passport gives none.
 
 The passport has also the standard stress test: the size of a task of typical proportions at which the combined error of the last word reaches one half for the median request, the structure of its errors and the influence of the loads ([stress test](08-stress-test.md)).
 
 **Intervals and the measured area.** The intervals of a capacity are computed by the delta method on the
-scale of its logarithm, so they are not symmetric. A capacity that lies beyond the measured rules or words
+scale of its logarithm, so they are not symmetric. The main table of a passport gives a capacity with its error, the half-width
+of the linear approximation (`plus_minus`); the section of the quantity gives the interval. A capacity that lies beyond the
+measured rules or words
 is marked as a continuation of the law (the status `extrapolated`). The instruction capacities of `H`,
-`F` and `P_sync` are also given by the bins: the walk along the bins that spends the reserve; when the reserve is not
+`F` and `P_sync` are also given by the bins: the walk along the bins, for `P_sync` along the plateaus of the slices of the
+number of rules, that spends the reserve; when the reserve is not
 spent at the edge of the measured area, the passport gives the edge as a lower bound and what is left of the
 reserve. The gap between the law and the bins measures the approximation.
 
@@ -310,6 +327,7 @@ measurement by at most $7.6 \cdot 10^{-9}$ relative in the first group and $9.5 
 the tolerances keep a margin of about 100 times and more. Of the records of the candidate forms of a law the chosen one is
 compared in full and the others by the name of the form: a fit at the edge of its convergence converges on one machine and
 not on another, while the chosen law stays the same. For the same reason the number of steps of a fit is not compared: a
-fit near its stopping rule takes a step more or less on another machine with the same numbers. `verify` checks integrity
+fit near its stopping rule takes a step more or less on another machine with the same numbers. The day on which a passport was
+built and the version of the code are facts of the build, not of the points, and are not compared. `verify` checks integrity
 and reproducibility only; it does not prove
 the method right.

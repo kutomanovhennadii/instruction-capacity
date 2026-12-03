@@ -12,7 +12,7 @@ its section (`../quantities/`).
 | `law_rows` | the joint covariance of a fit, half-widths, own errors of bins (quasi-variances), the facts of a fit with the spread by the load, the row of a capacity by a law; a number of the row past the largest floating-point number, about `1.8·10³⁰⁸`, is `None` |
 | `spread_laws` | the approximations of the variance of the request shift by the groups of an axis, with the forms from the assignment |
 | `grid_slices` | the law of the length slices of a grid: a form of the collection whose level `μ` every slice owns while the other parameters are shared (`SlicedForm`), the choice of that form by the smallest `QAIC` and its entry in the passport |
-| `plateau_grid` | the law of the length × word-number grid of `P_sync`: the law of the slices by `grid_slices`, then the law of the plateau through the levels of the slices chosen by `block_choice` |
+| `plateau_grid` | the law of a grid with a plateau (`fit_grid_law`), the length × word-number grid (`fit_vs_law`) and the grid of the number of rules × density of `P_sync`: the law of the slices by `grid_slices`, then the law of the plateau through the levels of the determined slices chosen by `block_choice` |
 | `block_choice` | the law of a block: the form with the smallest `QAIC` among the candidates of the block, the outliers clipped, the weights `1/(σᵢ² + τ²)`; the shift of a block, the rows of a law over the coefficients (`BlockLaw`, `LawStack`) and its entry in the passport, and the covariance of the parameters of the laws for the passport (`LawStack.covariance_entry`) |
 | `point_weights` | the weighting of any subset of the bins of a law: the own variances or none (`Weigh`); the scatter `τ²` of the points beyond their own variances by DerSimonian and Laird |
 | `sigma_clipping` | the outlier clipping of a law by the algorithm of astropy: one scale for all the bins, three scales from the median of the residuals, refit until the number of the clipped bins stops changing |
@@ -31,6 +31,7 @@ its section (`../quantities/`).
     choose_slice_form(forms, x, values, variances, count) -> SliceLaw | reason
     slice_entry(law, rows, joint, symbol) -> dict; slice_value(form, shared, level, ell) -> ndarray
     fit_vs_law(theta, covariance, names, abscissae, layout, slice_forms, plateau_forms) -> dict
+    fit_grid_law(theta, covariance, names, abscissae, slice_forms, plateau_forms, *, prefix, bin_key, bounds, bounds_key, x_of, u_of, at_infinity) -> dict
     vs_curve(slice_form, shared, plateau_form, plateau_params, xu) -> ndarray
     choose_law(forms, x, values, weigh, *, starts=None) -> BlockChoice | reason
     choose_scattered_law(forms, x, values, variances, *, starts=None) -> BlockChoice | reason

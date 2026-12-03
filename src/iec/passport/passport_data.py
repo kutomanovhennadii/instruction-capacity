@@ -22,17 +22,20 @@ from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Executor, ProcessPoolExecutor
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from functools import partial
 from itertools import repeat
 from typing import Any, TypeVar
 
 import numpy as np
 
+from iec import __version__
 from iec.answer_validator import align_answer, build_reference
 from iec.contracts import MeasurementDescription, PointRecord, PointStatus, is_empty_answer
 from iec.infrastructure.exceptions import ContractViolationError, PassportError
 from iec.passport.fit_store import PassportFits
 from iec.passport.laws.forms.law_assignment import LawAssignment
+from iec.passport.measurement_conditions import measurement_conditions
 from iec.passport.quantities.background_design import BackgroundCells, background_cells
 from iec.passport.quantities.background_section import background_fit, background_from_fit
 from iec.passport.quantities.rule_word_section import rule_word_fit, rule_word_from_fit
@@ -254,7 +257,7 @@ def passport_fits(
 
     Args:
         description: The description of the measurement.
-        records: The point records: they give the layout and the weights.
+        records: The point records: they give the layout, the weights and the conditions.
         trials: The trials of the three quantities (:func:`measurement_trials`).
         name: The name of the measurement.
         progress: Receives a line after every fit.
@@ -270,7 +273,13 @@ def passport_fits(
         sections[quantity] = result()
         progress(f"{quantity}: fitted, method {sections[quantity].fit.method}")
     return PassportFits(
-        description.model.model_id, name, len(trials.points), weight_summary, layout, sections
+        description.model.model_id,
+        name,
+        len(trials.points),
+        weight_summary,
+        layout,
+        sections,
+        measurement_conditions(description, records),
     )
 
 
@@ -285,7 +294,8 @@ def passport_from_fits(
         progress: Receives a line after every quantity.
 
     Returns:
-        The dictionary of ``passport_data.json`` without its format version: ``model``, ``points``,
+        The dictionary of ``passport_data.json`` without its format version and the facts of its build
+        (:func:`build_facts`): ``model``, ``points``, ``conditions`` (``measurement_conditions``),
         ``formula``, ``weighting``, the sections ``P_sync``, ``H``, ``F`` and ``stress_test``, the
         standard stress test (``iec.passport.stress_test``).
     """
@@ -300,6 +310,7 @@ def passport_from_fits(
     passport = {
         "model": {"id": fits.model_id, "experiment_id": fits.name},
         "points": fits.points,
+        "conditions": fits.conditions,
         "formula": FORMULA,
         "weighting": fits.weighting,
         **sections,
@@ -307,6 +318,11 @@ def passport_from_fits(
     }
     plain: dict[str, Any] = _plain(passport)
     return plain
+
+
+def build_facts() -> dict[str, str]:
+    """Return the facts of a build of a passport, its own and not of the points: the day in UTC and the version of the code."""
+    return {"day": datetime.now(UTC).date().isoformat(), "version": __version__}
 
 
 def build_passport_data(

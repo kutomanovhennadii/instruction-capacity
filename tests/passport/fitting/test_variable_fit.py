@@ -26,10 +26,14 @@ from iec.passport.fitting.chain.fit_paths import (
     METHOD_LOGIT,
     METHOD_NONE,
     SIGMA2_STARTS,
+    ChainState,
     FitPath,
+    FitProblem,
     GlmmPath,
     LoadSpreadPath,
     LogitPath,
+    PathEstimate,
+    PathStep,
 )
 from iec.passport.fitting.glmm_fit import GlmmFit, GlmmFitter
 from iec.passport.fitting.load_spread import RequestLoad
@@ -316,3 +320,30 @@ def test_a_chain_without_the_spread_fits_one_variance_with_loads() -> None:
     fit = VariableFitter((LogitPath(), GlmmPath())).fit(design, np.ones(160), loads)
 
     assert fit.method == METHOD_GLMM and fit.spread is None
+
+
+class _NamesPath:
+    """A path that only remembers the names of the columns it was given."""
+
+    method = METHOD_LOGIT
+    builds_on = METHOD_NONE
+
+    def __init__(self) -> None:
+        self.names: tuple[str, ...] | None = None
+
+    def advance(self, problem: FitProblem, state: ChainState, telemetry: TelemetryHub) -> PathStep:
+        self.names = problem.names
+        return PathStep(None)
+
+    def estimate(self, problem: FitProblem, state: ChainState) -> PathEstimate:
+        raise AssertionError("a path without a fit has no estimates")
+
+
+def test_the_paths_see_the_names_of_the_remaining_columns() -> None:
+    design, _ = _synthetic_design(3)
+    path = _NamesPath()
+
+    fit = VariableFitter((path,)).fit(design, np.ones(len(design.point_keys)))
+
+    assert path.names == tuple(name for name in design.names if name not in fit.dropped)
+    assert path.names == ("vs_1_1", "vs_2_1", "m_bin_2", "m_bin_3")

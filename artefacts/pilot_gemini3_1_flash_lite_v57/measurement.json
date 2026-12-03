@@ -17,6 +17,10 @@
   "vocab_id": "v1_gemma4",
   "vocab_hash": "sha256:9366b26b60a071492225b4f2ad6bd1c295d275f7404966f9c4126a864cd92fbd",
   "tariff": null,
+  "purchased": {
+    "first": "2026-10-28",
+    "last": "2026-11-12"
+  },
   "files": {
     "points-001.jsonl.gz": "99041795bc1de28e90fb3d695b4a0955218369d9a96e24ff53a3589368ddf877",
     "points-002.jsonl.gz": "463509169767216cbce7f204572d9651b74bc6a8827ec4f00e63e9e292f0391c",

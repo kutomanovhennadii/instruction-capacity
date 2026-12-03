@@ -2,8 +2,9 @@
 
 The design of a quantity is a strategy chosen by the name of the quantity from a registry. P_sync
 takes the places of a point, H its rule words and F its background words. All three carry the
-axes of a request - density and the number of rules; H carries also the rule number, an axis of a
-cell. The folding of the matrix (``folded_design``) knows only this interface.
+axes of a request - density and the number of rules; P_sync crosses them into one grid of cells;
+H carries also the rule number, an axis of a cell. The folding of the matrix (``folded_design``)
+knows only this interface.
 """
 
 from __future__ import annotations
@@ -43,17 +44,23 @@ class QuantityDesign(Protocol):
         """The axes that vary inside a point."""
         ...
 
+    @property
+    def crossed(self) -> tuple[str, str] | None:
+        """The letters of two request axes whose bins form one grid of cells; ``None`` - every axis on its own."""
+        ...
+
     def cells(self, point: PointTrials) -> list[DesignCell]:
         """Return the cells of the trials of the quantity in a point."""
         ...
 
 
 class SyncDesign:
-    """P_sync: every place of a point is a trial; the axes density and number of rules."""
+    """P_sync: every place of a point is a trial; the axes density and number of rules form one grid of cells."""
 
     variable = "P_sync"
     request_axes: tuple[RequestAxis, ...] = (DENSITY, RULE_COUNT)
     cell_axes: tuple[CellAxis, ...] = ()
+    crossed: tuple[str, str] | None = ("M", "P")
 
     def cells(self, point: PointTrials) -> list[DesignCell]:
         """Return the cells of the places of a point."""
@@ -66,6 +73,7 @@ class RuleDesign:
     variable = "H"
     request_axes: tuple[RequestAxis, ...] = (DENSITY, RULE_COUNT)
     cell_axes: tuple[CellAxis, ...] = (RULE_NUMBER,)
+    crossed: tuple[str, str] | None = None
 
     def cells(self, point: PointTrials) -> list[DesignCell]:
         """Return the cells of the rule words of a point with their rule numbers."""
@@ -81,6 +89,7 @@ class BackgroundDesign:
     variable = "F"
     request_axes: tuple[RequestAxis, ...] = (DENSITY, RULE_COUNT)
     cell_axes: tuple[CellAxis, ...] = ()
+    crossed: tuple[str, str] | None = None
 
     def cells(self, point: PointTrials) -> list[DesignCell]:
         """Return the cells of the background words of a point."""

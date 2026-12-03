@@ -1,7 +1,8 @@
 """The rows of the bins of an axis in the passport: raw, minus the shift, own errors, the law.
 
 A row of a bin publishes the coefficient of the fit, the same minus the shift of the block, the
-half-width of each, the law at the centre of the bin and the counts of the bin. The own error of a
+half-width of each, the law at the centre of the bin, the bounds of the bin and its counts, the
+requests with trials among them. The own error of a
 bin is its quasi-variance, and the reference bin has one too: its zero comes from the coding alone.
 A bin of the law has the status ``law``, a measured bin clipped from the law as an outlier
 ``outlier``, the reference bin ``reference``, a bin without a coefficient ``excluded``. P_sync and H
@@ -60,6 +61,9 @@ def axis_rows(
             "name": item.name,
             "bin": item.number,
             "center": center,
+            "lower": item.lower,
+            "upper": item.upper,
+            "points": item.points,
             "trials": item.trials,
             "failures": item.failures,
             "requests": item.points_with_failures,

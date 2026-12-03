@@ -75,7 +75,8 @@ class FitProblem:
     ``rows`` - the folded rows of the quantity; ``weight`` - the weight of every request;
     ``fitter`` - the GLMM fitter of these rows, assembled once; ``run_keys`` - the key of every
     request in the order of the rows; ``loads`` - the loads of the requests by their keys,
-    ``None`` - the fit with one variance.
+    ``None`` - the fit with one variance; ``names`` - the names of the columns of the rows in their
+    order, so a path that starts from the estimates of another fit can place them.
     """
 
     rows: FoldedRows
@@ -83,6 +84,7 @@ class FitProblem:
     fitter: GlmmFitter
     run_keys: tuple[str, ...]
     loads: Mapping[str, RequestLoad] | None = None
+    names: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)

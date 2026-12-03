@@ -12,7 +12,7 @@ form the block takes.
 |---|---|
 | `law_form.py` | the protocol `LawForm`, `law_shift()` - the shift of a law at the zero of its axis, `unbounded_range()`, the error codes |
 | `linear_forms.py` | `LinearForm` `a + b·x`, `LogarithmicForm` `a + b·log₂(x/x₀)`, `LogLinearForm` `a + b·log₂(x/x₀) + c·x` |
-| `hyperbolic_forms.py` | `HyperbolicForm` `c + A/x`, `FractionalHyperbolicForm` `c + A/(1 + x/x₀)`, `SlantedHyperbolicForm` `μ + (κ/2)·[(x − x*) + √((x − x*)² + ω²)]`, `TwoSlopeHyperbolicForm` `μ + β·(x − x*) + (κ/2)·[(x − x*) + √((x − x*)² + ω²)]` - two slanted asymptotes, the slopes `β` and `β + κ` of any sign, no horizontal asymptote, `AsymptoticHyperbolicForm` - the slanted hyperbola written by its slanted asymptote `κx + λ` |
+| `hyperbolic_forms.py` | `HyperbolicForm` `c + A/x`, `FractionalHyperbolicForm` `c + A/(1 + x/x₀)`, `SlantedHyperbolicForm` `μ + (κ/2)·[(x − x*) + √((x − x*)² + ω²)]`, `TwoSlopeHyperbolicForm` `μ + β·(x − x*) + (κ/2)·[(x − x*) + √((x − x*)² + ω²)]` - two slanted asymptotes, the slopes `β` and `β + κ` of any sign, no horizontal asymptote, `AsymptoticHyperbolicForm` - the slanted hyperbola written by its slanted asymptote `κx + λ`, `SharedLineHyperbolicForm` - the same curve with ten starts and a width that may stop on its bound, for slices that share their falling line |
 | `growth_forms.py` | `ExponentialForm` `c + A·e^(−x/τ)`, `BinaryExponentialForm` `μ − A·2^(γx)`, `SaturationForm` `μ − A·(1 − e^(−x/x_c))`, `PowerForm` `λ − A·(x^γ − 1)` |
 
 The amplitude `A` of the exponential and of the binary exponential and the slope `κ` of the slanted hyperbola take either sign:

@@ -16,6 +16,10 @@
   "vocab_id": "v1_gemini35fl",
   "vocab_hash": "sha256:9366b26b60a071492225b4f2ad6bd1c295d275f7404966f9c4126a864cd92fbd",
   "tariff": null,
+  "purchased": {
+    "first": "2026-10-28",
+    "last": "2026-11-08"
+  },
   "files": {
     "points-001.jsonl.gz": "0c563001de94408dfe72cb61ad808d127d6b4bbf62d6a22bee76db5c80faa5a5",
     "points-002.jsonl.gz": "8425c4db857b8e29c594b88952a42bc3d37ad233f3beff516ccf01170229ba68",

@@ -73,6 +73,7 @@ from iec.passport.quantities.background_design import (
 )
 from iec.passport.quantities.steps.bins_walk import capacity_by_bin_walk
 from iec.passport.quantities.steps.law_capacity import root_capacity_row
+from iec.passport.quantities.steps.spread_bounds import with_spread_bounds
 from iec.passport.trials.layout.bin_layout import REFERENCE_TOTAL_WORDS, BinLayout
 
 #: The zero of the logarithm of the density: the smallest density measured on the models.
@@ -240,7 +241,11 @@ def _background_axis_rows(
         center = built.centers[letter][name]
         row: dict[str, Any] = {
             "name": name,
+            "bin": int(name.rsplit("_", 1)[1]),
             "center": center,
+            "lower": built.bounds[letter][name][0],
+            "upper": built.bounds[letter][name][1],
+            "points": bins[name].points,
             "trials": bins[name].trials,
             "failures": bins[name].failures,
             "requests": bins[name].requests,
@@ -300,9 +305,9 @@ def background_from_fit(
     section: SectionFit, layout: BinLayout, assignment: LawAssignment
 ) -> dict[str, Any]:
     """Compute the section of F over its first stage: the laws, the level, the capacities."""
-    del layout
     assert isinstance(section.design, AnswerShareDesign)
-    return background_laws(section.design, section.fit, assignment)
+    laws = background_laws(section.design, section.fit, assignment)
+    return with_spread_bounds(laws, layout)
 
 
 def background_section(

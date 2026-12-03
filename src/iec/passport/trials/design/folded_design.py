@@ -10,7 +10,8 @@ free. So the bins can carry smooth laws and the correction that gives the level.
 A row of a folded matrix is a point and a grid cell, for H also a rule-number bin: the conditions
 of the request are common to all trials of the row, and the folding is exact. The word-number
 bin of a cell is the doubling of the line number, not past the last cell of the length bin. P_sync
-takes the grid, P and M here, and its section drops M: an insertion has no rule number. H takes
+takes the grid and crosses P and M into the cells "number of rules × density", columns ``mp_M_P``:
+their contributions do not add up there, so the bins of the two axes have no columns. H takes
 VS-PMR (the grid, P, M and R).
 
 What differs between the quantities - their trials of a point and their axes - is a strategy of
@@ -21,7 +22,7 @@ What differs between the quantities - their trials of a point and their axes - i
 from __future__ import annotations
 
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
@@ -44,7 +45,7 @@ class GridCell:
 
     ``name`` - the passport column name ``vs_V_S``; ``lower_words`` and ``upper_words`` - the
     bounds of the length bin in words; ``points_with_failures`` - requests that gave failures in
-    the cell.
+    the cell; ``points`` - requests with trials in the cell.
     """
 
     v_bin: int
@@ -55,11 +56,16 @@ class GridCell:
     trials: int
     failures: int
     points_with_failures: int
+    points: int = 0
 
 
 @dataclass(frozen=True, slots=True)
 class AxisBin:
-    """A bin of axis P, M or R with trials: number, bounds in axis units, column name, counts."""
+    """A bin of axis P, M or R with trials: number, bounds in axis units, column name, counts.
+
+    ``points_with_failures`` - requests that gave failures in the bin; ``points`` - requests with
+    trials in the bin.
+    """
 
     number: int
     lower: float
@@ -68,6 +74,7 @@ class AxisBin:
     trials: int
     failures: int
     points_with_failures: int
+    points: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,6 +86,22 @@ class AxisTable:
     reference: int
 
 
+@dataclass(frozen=True, slots=True)
+class CrossCell:
+    """A cell of the grid "number of rules × density" of P_sync with its trials.
+
+    ``name`` - the column name ``mp_M_P``; the reference cell has no column. ``points`` - requests with trials in the cell.
+    """
+
+    m_bin: int
+    p_bin: int
+    name: str
+    trials: int
+    failures: int
+    points_with_failures: int
+    points: int = 0
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class VariableDesign:
     """The folded matrix of one quantity in the layout of the passport.
@@ -87,7 +110,8 @@ class VariableDesign:
     a row; ``run`` - the number of the row's point in ``point_keys``, non-decreasing; ``names`` -
     passport column names; ``cells`` - grid cells with trials; ``axes`` - axes P, M and, for H,
     R; ``abscissae`` - centres of mass of cells and bins in the format of ``bin_abscissae`` of
-    the passport, reference bins too.
+    the passport, reference bins too; ``cross`` - the cells of the crossed axes with trials, the
+    reference one too; ``cross_reference`` - the pair (rules bin, density bin) whose column is absent.
     """
 
     variable: str
@@ -100,17 +124,23 @@ class VariableDesign:
     cells: tuple[GridCell, ...]
     axes: dict[str, AxisTable]
     abscissae: dict[str, dict[str, float]]
+    cross: tuple[CrossCell, ...] = ()
+    cross_reference: tuple[int, int] | None = None
 
 
 @dataclass
 class _Tally:
-    """Accumulator of a cell or a bin: counts, requests with failures, weighted coordinate sums."""
+    """Accumulator of a cell or a bin: counts, its requests, weighted coordinate sums.
+
+    ``keys`` - the requests with trials, ``failing`` - the requests with failures.
+    """
 
     trials: int = 0
     failures: int = 0
     weight: float = 0.0
     sums: dict[str, float] | None = None
-    points: set[str] | None = None
+    keys: set[str] | None = None
+    failing: set[str] | None = None
 
     def add(self, key: str, trials: int, failures: int, weight: float, **sums: float) -> None:
         """Add trials; ``sums`` are sums of a coordinate over the trials, not means."""
@@ -121,10 +151,13 @@ class _Tally:
             self.sums = {}
         for name, value in sums.items():
             self.sums[name] = self.sums.get(name, 0.0) + weight * value
+        if self.keys is None:
+            self.keys = set()
+        self.keys.add(key)
         if failures:
-            if self.points is None:
-                self.points = set()
-            self.points.add(key)
+            if self.failing is None:
+                self.failing = set()
+            self.failing.add(key)
 
     def mean(self, name: str) -> float:
         """Return the mean of a coordinate over the trials with request weights."""
@@ -177,6 +210,7 @@ def build_design(
     axis_tally: dict[str, dict[int, _Tally]] = {
         axis.letter: defaultdict(_Tally) for axis in axes_of
     }
+    cross_tally: dict[tuple[int, int], _Tally] = defaultdict(_Tally)
     for point in points:
         cells = design.cells(point)
         point_trials_count = sum(cell[2] for cell in cells)
@@ -227,6 +261,11 @@ def build_design(
                 weight,
                 **{request_axis.coordinate: coordinate},
             )
+        if design.crossed is not None:
+            first, second = design.crossed
+            cross_tally[(request[first], request[second])].add(
+                point.key, point_trials_count, point_failures, weight
+            )
 
     present = [cell for cell in vs_grid_cells(layout) if cell in cell_tally]
     cells_out = tuple(
@@ -238,18 +277,23 @@ def build_design(
             upper_words=layout.volume_bounds[v_bin - 1][1],
             trials=cell_tally[(v_bin, s_bin)].trials,
             failures=cell_tally[(v_bin, s_bin)].failures,
-            points_with_failures=len(cell_tally[(v_bin, s_bin)].points or ()),
+            points_with_failures=len(cell_tally[(v_bin, s_bin)].failing or ()),
+            points=len(cell_tally[(v_bin, s_bin)].keys or ()),
         )
         for v_bin, s_bin in present
     )
     axes = {axis.letter: _axis_table(axis, axis_tally[axis.letter], layout) for axis in axes_of}
+    crossed = set(design.crossed or ())
     axis_names = [
         item.name
         for axis in axes_of
+        if axis.letter not in crossed
         for item in axes[axis.letter].bins
         if item.number != axes[axis.letter].reference
     ]
-    names = (*(cell.name for cell in cells_out), *axis_names)
+    cross, cross_reference = _cross_cells(design.crossed, rows, axes, cross_tally)
+    cross_names = [cell.name for cell in cross if (cell.m_bin, cell.p_bin) != cross_reference]
+    names = (*(cell.name for cell in cells_out), *axis_names, *cross_names)
     index = {name: position for position, name in enumerate(names)}
     prefixes = {axis.letter: axis.prefix for axis in axes_of}
     x = np.zeros((len(rows), len(names)))
@@ -257,6 +301,11 @@ def build_design(
         x[row_number, index[cell_name]] = 1.0
         for letter, number in row_bins.items():
             column = index.get(f"{prefixes[letter]}{number}")
+            if column is not None:
+                x[row_number, column] = 1.0
+        if design.crossed is not None:
+            first, second = design.crossed
+            column = index.get(f"mp_{row_bins[first]}_{row_bins[second]}")
             if column is not None:
                 x[row_number, column] = 1.0
     abscissae: dict[str, dict[str, float]] = {}
@@ -267,6 +316,13 @@ def build_design(
         for item in axes[axis.letter].bins:
             tally = axis_tally[axis.letter][item.number]
             abscissae[item.name] = axis.abscissa(tally.mean(axis.coordinate))
+    if design.crossed is not None:
+        first, second = design.crossed
+        for crossed_cell in cross:
+            abscissae[crossed_cell.name] = {
+                **abscissae[f"{prefixes[first]}{crossed_cell.m_bin}"],
+                **abscissae[f"{prefixes[second]}{crossed_cell.p_bin}"],
+            }
     return VariableDesign(
         variable=variable,
         x=x,
@@ -278,6 +334,8 @@ def build_design(
         cells=cells_out,
         axes=axes,
         abscissae=abscissae,
+        cross=cross,
+        cross_reference=cross_reference,
     )
 
 
@@ -306,7 +364,48 @@ def _axis_table(axis: DesignAxis, tallies: Mapping[int, _Tally], layout: BinLayo
                 name=f"{axis.prefix}{number}",
                 trials=tally.trials,
                 failures=tally.failures,
-                points_with_failures=len(tally.points or ()),
+                points_with_failures=len(tally.failing or ()),
+                points=len(tally.keys or ()),
             )
         )
     return AxisTable(letter=axis.letter, bins=tuple(bins), reference=axis.reference(layout))
+
+
+def _cross_cells(
+    crossed: tuple[str, str] | None,
+    rows: Sequence[tuple[int, str, dict[str, int], int, int]],
+    axes: Mapping[str, AxisTable],
+    tallies: Mapping[tuple[int, int], _Tally],
+) -> tuple[tuple[CrossCell, ...], tuple[int, int] | None]:
+    """Return the cells of the crossed axes, the reference one too, and the pair of the reference.
+
+    The reference cell is the pair of the reference bins of the axes; without rows there it is the most populated pair of the
+    same bin of the first axis. The rows of the design are counted, not the requests.
+
+    Args:
+        crossed: The letters of the crossed axes, the rules first, or ``None``.
+        rows: The rows of the design.
+        axes: The tables of the axes by their letters.
+        tallies: The accumulators of the pairs.
+    """
+    if crossed is None:
+        return (), None
+    first, second = crossed
+    counts = Counter((row_bins[first], row_bins[second]) for _, _, row_bins, _, _ in rows)
+    reference = (axes[first].reference, axes[second].reference)
+    if reference not in counts:
+        same = [pair for pair in counts if pair[0] == reference[0]] or list(counts)
+        reference = max(same, key=lambda pair: (counts[pair], -pair[0], -pair[1]))
+    cells = tuple(
+        CrossCell(
+            m_bin=pair[0],
+            p_bin=pair[1],
+            name=f"mp_{pair[0]}_{pair[1]}",
+            trials=tallies[pair].trials,
+            failures=tallies[pair].failures,
+            points_with_failures=len(tallies[pair].failing or ()),
+            points=len(tallies[pair].keys or ()),
+        )
+        for pair in sorted(counts)
+    )
+    return cells, reference

@@ -16,7 +16,7 @@ test, the size of a task of typical proportions at which the last word fails in 
 and what its errors consist of — form the **passport** of the model under measurement, together
 with the way the spread of difficulty between requests depends on the load.
 
-This repository is the public part of the instrument, version 0.2.5. With it you can
+This repository is the public part of the instrument, version 0.2.6. With it you can
 
 - recompute the passports of the published measurements from their points and check that the
   published files are intact and reproducible;
@@ -30,11 +30,17 @@ neither its design nor its rules for choosing points are published. A passport d
 on it: it is computed from the published points alone, whoever chose them, so every number of a
 published passport can be checked without the closed part.
 
-## Version 0.2.5
+## Version 0.2.6
 
-This is the second version of the instrument, release 0.2.5. The first, 0.1.0, is the version the
+This is the second version of the instrument, release 0.2.6. The first, 0.1.0, is the version the
 article describes; the tag `v0.1.0` of this repository holds it and reproduces the numbers of the
-article. Release 0.2.5 changes how the anchors of lines are found and how `P_sync` is counted. An
+article. Release 0.2.6 changes the model of the synchronization: the number of rules and the density act on `P_sync`
+together, so they form one grid, the law of the number of rules goes through the plateaus of its slices, and the level
+and the instruction capacity of `P_sync` come from that law; `P_sync` has one variance of the request shift for every
+model, so that the models are comparable ([passport model](docs/05-passport-model.md)). A passport opens with how it was
+made, the main capacities with their errors and the standard stress test as tables; then come the formulas as
+mathematics, the tables of all the bins with their bounds and the figures after the correction. The seven passports are
+rebuilt ([changelog](CHANGELOG.md)). Release 0.2.5 changed how the anchors of lines are found and how `P_sync` is counted. An
 answer line now stands on a text line by its background words, and of all such pairs the anchors
 are the longest chain going forward in both texts ([answer validation](docs/04-answer-validation.md));
 a trial of `P_sync` is a word of the text, and a word the model wrote beyond the text is no trial.
@@ -46,8 +52,7 @@ task grows until the combined error of the last word, a lost place or a wrong re
 word, reaches one half for the median request, and the passport gives the size of that task, the
 structure of its errors and the influence of the loads on every kind of them, with 95% intervals.
 Every section of a quantity publishes the covariance of the parameters of its laws, from which the
-stress test takes its intervals, and the document of a passport opens with the capacities of the
-three quantities and the stress test, before the sections of the quantities; the laws, levels and
+stress test takes its intervals; the laws, levels and
 capacities of the passports are those of 0.2.3. Release 0.2.3 removed the points of Nemotron 3.5
 Lightning and Nemotron 3 Nano Omni 30B A3B Reasoning, whose answers the terms of their endpoints do
 not allow to distribute, and kept their passports in `passports/`. Release 0.2.2 published the measurement of GPT-4.1 mini and the passport of
@@ -75,7 +80,7 @@ is read and what the passport describes:
 - **Spread of request difficulty.** Version 0.1.0 had one variance of the shift of a request. In
   version 0.2 the model is a GLMM with heterogeneous random-intercept variance: the variance depends on
   the load of the request, its text length, density and number of rules, and its groups are a part
-  of the passport.
+  of the passport; `P_sync` keeps one variance for every model.
 - **Capacities.** All three quantities have the instruction and the fatigue capacities, taken at
   the level 0.5, where they do not depend on the spread of request difficulty; the guaranteed
   capacities of 0.1.0 are gone. The standard stress test describes how the model fails a task of
@@ -104,7 +109,7 @@ Controlled Load.* arXiv:2610.36095, 2026. [arXiv page](https://arxiv.org/abs/261
 [PDF](articles/instruction-capacity.pdf)
 
 The article describes version 0.1.0 of the instrument; the tag `v0.1.0` of this repository
-reproduces its numbers, and [Version 0.2.5](#version-025) above says what this version changes.
+reproduces its numbers, and [Version 0.2.6](#version-026) above says what this version changes.
 
 ## Quick start: recompute a published passport
 
@@ -151,8 +156,8 @@ the capacities and the document from it in seconds, for instance after a change 
 | Measurement | Model | Points | Trials of `P_sync` · `H` · `F` | Instruction capacity of `H` at q = 0.5, rules: by law · binned |
 |---|---|---|---|---|
 | [`pilot_gpt4o_mini_v55`](artefacts/pilot_gpt4o_mini_v55/passport.md) | `gpt-4o-mini-2024-07-18` | 5,172 | 15,078,260 · 1,152,598 · 10,212,207 | 36.6 (33.0–40.7) · 35.5 |
-| [`pilot_gemini3_5_flash_lite_v58`](artefacts/pilot_gemini3_5_flash_lite_v58/passport.md) | `gemini-3.5-flash-lite` | 3,788 | 37,963,300 · 7,895,143 · 24,229,266 | 14.3 (13.1–15.6) · 12.7 |
-| [`pilot_gemini3_1_flash_lite_v57`](artefacts/pilot_gemini3_1_flash_lite_v57/passport.md) | `gemini-3.1-flash-lite` | 5,336 | 49,493,180 · 4,320,726 · 25,717,845 | 20.2 (16.6–24.5) · 16.4 |
+| [`pilot_gemini3_5_flash_lite_v58`](artefacts/pilot_gemini3_5_flash_lite_v58/passport.md) | `gemini-3.5-flash-lite` | 3,788 | 37,963,300 · 7,895,143 · 24,229,266 | 14.4 (13.2–15.7) · 12.9 |
+| [`pilot_gemini3_1_flash_lite_v57`](artefacts/pilot_gemini3_1_flash_lite_v57/passport.md) | `gemini-3.1-flash-lite` | 5,336 | 49,493,180 · 4,320,726 · 25,717,845 | 20.1 (16.6–24.5) · 16.4 |
 | [`pilot_gpt4_1_mini_v56`](artefacts/pilot_gpt4_1_mini_v56/passport.md) | `gpt-4.1-mini-2025-04-14` | 6,961 | 48,872,410 · 3,834,716 · 37,034,621 | 24.8 (22.8–27.0) · 22.0 |
 
 Intervals are 95%. The measurement of `gpt-4o-mini-2024-07-18` is the evidence base of the
@@ -167,7 +172,7 @@ do not allow the generated content to be distributed, so these passports cannot 
 |---|---|---|---|---|
 | [`pilot_nemotron3_5_lightning_v43`](passports/pilot_nemotron3_5_lightning_v43/passport.md) | `nvidia/nemotron-3.5-lightning:free` | 4,753 | 15,128,220 · 590,450 · 8,874,561 | 10.0 (7.9–12.6) · 7.1 |
 | [`pilot_nemotron3_nano_omni_30b_a3b_reasoning_v45`](passports/pilot_nemotron3_nano_omni_30b_a3b_reasoning_v45/passport.md) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 3,695 | 14,277,800 · 829,924 · 7,690,262 | 34.3 (29.7–39.5) · 34.9 |
-| [`pilot_nemotron3_ultra_550b_a55b_v60`](passports/pilot_nemotron3_ultra_550b_a55b_v60/passport.md) | `nvidia/nemotron-3-ultra-550b-a55b:free` | 6,702 | 58,000,300 · 3,591,444 · 41,866,494 | 17.1 (16.0–18.3) · 16.6 |
+| [`pilot_nemotron3_ultra_550b_a55b_v60`](passports/pilot_nemotron3_ultra_550b_a55b_v60/passport.md) | `nvidia/nemotron-3-ultra-550b-a55b:free` | 6,702 | 58,000,300 · 3,591,444 · 41,866,494 | 16.9 (15.8–18.1) · 16.5 |
 
 ## Measure your own model
 

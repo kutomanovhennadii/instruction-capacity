@@ -62,6 +62,7 @@ def test_the_rows_of_an_axis_keep_the_reference_and_mark_their_bins() -> None:
     assert rows[1]["law"] == pytest.approx(-1.0)
     assert rows[2]["restored_half"] == pytest.approx(1.96 * 0.1)
     assert "raw" not in rows[3]
+    assert (rows[1]["lower"], rows[1]["upper"], rows[1]["points"]) == (2.0, 2.0, 0)
 
 
 def test_the_error_of_a_restored_bin_carries_the_error_of_the_shift() -> None:

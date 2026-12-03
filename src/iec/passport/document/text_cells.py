@@ -4,8 +4,7 @@ The document computes nothing: every number comes from the passport dictionary. 
 by the law with its interval, a value beyond the measured area marked as a continuation of the law,
 and next to it by the bins; what a status says is a table, not a chain of branches. A number that the
 passport holds as ``null`` because a floating-point number does not hold it is written as more than
-10³⁰⁸. The approximations
-of the spread are written by the drawings of ``law_drawings``, which the figures draw too.
+10³⁰⁸, and a capacity whose root lies past the end of its search as more than 10¹².
 """
 
 from __future__ import annotations
@@ -13,7 +12,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
-from iec.passport.document.law_drawings import SPREAD_SYMBOLS, spread_drawing
+from iec.passport.document.bin_tables import bound, table
+from iec.passport.document.law_drawings import SPREAD_SYMBOLS
 from iec.passport.document.number_text import number, parameter, size
 from iec.passport.measurement_files import FIGURES_DIRNAME
 
@@ -28,28 +28,29 @@ FIT_METHODS = {
         "GLMM with heterogeneous random-intercept variance, that is with the shift of a request "
         "whose variance depends on the load"
     ),
-    "glmm": "with the shift of a request",
+    "glmm": "GLMM with homogeneous random-intercept variance: one variance of the shift for all requests",
     "logit": (
         "the logit without the shift of a request: the shift did not converge, and the numbers are "
         "not comparable with other measurements"
     ),
     "none": "the fit did not converge",
 }
-#: The names of the parameters of the grid that its fit may hold on a bound of its search.
-HELD_NAMES = {"gamma": "exponent γ"}
-#: The names of the forms of the laws in the text.
-FORM_NAMES = {
-    "linear": "a line",
-    "slanted_hyperbolic": "a slanted hyperbola",
-    "asymptotic_hyperbolic": "a two-asymptote hyperbola",
-    "two_slope_hyperbolic": "a two-slope hyperbola",
-    "binary_exponential": "a binary exponential",
-    "saturation": "a saturation",
-    "hyperbolic": "a hyperbola",
-    "exponential": "an exponential",
-    "logarithmic": "a logarithmic law",
-    "log_linear_load": "a logarithm plus a line",
+#: The formulas of the approximations of the spread as LaTeX over the symbol of the axis, ``{x}``.
+SPREAD_FORMULAS: Mapping[str, str] = {
+    "line": r"a + b\,\log_2 {x}",
+    "hyperbola": r"c + \frac{A}{1 + {x}/{x}_0}",
+    "inverse": r"c + \frac{A}{{x}}",
 }
+#: The names of the bins of an axis by the prefix of their columns.
+BIN_NAMES: Mapping[str, str] = {
+    "v_bin": "text length",
+    "ql_bin": "share of the answer",
+    "p_bin": "density",
+    "m_bin": "number of rules",
+    "r_bin": "rule number",
+}
+#: The letters of the two axes of a cell of a grid by the prefix of its column.
+CELL_LETTERS: Mapping[str, tuple[str, str]] = {"vs": ("V", "S"), "mp": ("M", "P")}
 #: The axes of the spread and their names in the table.
 SPREAD_AXES = (("V", "text length, words"), ("P", "density"), ("M", "number of rules"))
 #: The mark of a capacity by a law by its status; a status without a mark is written plain.
@@ -58,6 +59,8 @@ LAW_MARKS = {
 }
 #: A number of a capacity by the law past the largest floating-point number, about ``1.8·10³⁰⁸``.
 PAST_FLOAT = "more than 10³⁰⁸"
+#: A capacity whose law falls but reaches the level only past the end of its search, ``2⁴⁰``.
+PAST_SEARCH = "more than 10¹²"
 #: The text of a capacity by the bins that has no value, by its status.
 BINS_TEXTS: Mapping[str, Callable[[Mapping[str, Any]], str]] = {
     "beyond_support": lambda row: (
@@ -74,58 +77,6 @@ def with_half(row: Mapping[str, Any]) -> str:
         row: ``value`` and ``half``.
     """
     return f"{number(float(row['value']))} ± {number(float(row['half']))}"
-
-
-def on_bound(law: Mapping[str, Any]) -> str:
-    """Name the parameters of a law that lie on a bound of the search.
-
-    Args:
-        law: A law with ``held``.
-    """
-    held = ", ".join(HELD_NAMES.get(name, name) for name in law["held"])
-    return f"; on the bound of the search: {held}" if held else ""
-
-
-def law_sentence(title: str, law: Mapping[str, Any]) -> str:
-    """Write the law of a block: the form the data chose, its formula, parameters and fit.
-
-    Args:
-        title: The block as the sentence names it, such as ``The density``.
-        law: The published law of the block (``laws.block_choice.law_entry``).
-    """
-    params = ", ".join(
-        f"`{name} = {parameter(float(value))} ± {parameter(float(law['half'][name]))}`"
-        for name, value in law["params"].items()
-    )
-    held = ", ".join(law["held"])
-    bound = f"; on the bound of the search: {held}" if held else ""
-    chosen = f"chosen by the smallest `QAIC` among {len(law['candidates'])} forms"
-    if law.get("fallback"):
-        chosen = "the line: no candidate converged"
-    form = FORM_NAMES.get(law["law_form"], law["law_form"])
-    return (
-        f"{title} is {form}, `{law['formula']}`: {params}; `χ² = {number(float(law['chi2']), 1)}` "
-        f"over {law['n_points']} bins{bound}; {chosen}."
-    )
-
-
-def slice_sentence(law: Mapping[str, Any]) -> str:
-    """Write the law of the slices of the grid: the form the data chose, its shared parameters, the fit.
-
-    Args:
-        law: The published law of the slices (``laws.grid_slices.slice_entry``).
-    """
-    params = ", ".join(
-        f"`{name} = {parameter(float(value), 3)} ± {parameter(float(law['half'][name]), 3)}`"
-        for name, value in law["params"].items()
-    )
-    form = FORM_NAMES.get(law["law_form"], law["law_form"])
-    return (
-        f"The law of the grid: a length slice is {form}, `{law['formula']}` over `ℓ = log₂ s`, with an "
-        f"own level `μ` in every slice and the other parameters shared, in the coding of the fit: "
-        f"{params}; `χ² = {number(float(law['chi2']), 1)}` over {law['n_points']} cells"
-        f"{on_bound(law)}; chosen by the smallest `QAIC` among {len(law['candidates'])} forms."
-    )
 
 
 def law_number(value: float | None) -> str:
@@ -145,6 +96,8 @@ def law_cell(row: Mapping[str, Any]) -> str:
     Args:
         row: The row of the capacity by the law.
     """
+    if row.get("status") == "beyond_range":
+        return PAST_SEARCH
     if row.get("value") is None and "interval" not in row:
         return "none: the law gives no root"
     low, high = row["interval"]
@@ -196,28 +149,78 @@ def capacity_rows(rows: Sequence[Mapping[str, Any]]) -> list[str]:
     return lines
 
 
-def fit_line(section: Mapping[str, Any]) -> str:
-    """Return the sentence about the fit of a quantity.
+def bin_name(column: str) -> str:
+    """Name a bin or a cell as the tables of the bins name it, by the column of the fit.
+
+    Args:
+        column: The name of the column, such as ``vs_3_1`` or ``p_bin_4``.
+    """
+    prefix, _, rest = column.partition("_")
+    if prefix in CELL_LETTERS:
+        (first, second), (low, high) = CELL_LETTERS[prefix], rest.split("_")
+        return f"{first}{low}·{second}{high}"
+    prefix, _, number_of = column.rpartition("_")
+    return f"{BIN_NAMES.get(prefix, prefix)} {number_of}"
+
+
+def level_lines(
+    formula: str,
+    legend: Sequence[str],
+    terms: Sequence[tuple[str, Mapping[str, Any]]],
+) -> list[str]:
+    """Return the part of the level: its formula, the legend and the table of the level and of its terms.
+
+    Args:
+        formula: The formula of the level as LaTeX.
+        legend: A line for every symbol of the formula.
+        terms: The symbol of the level and of every term with ``value`` and ``half``, the level first.
+    """
+    return [
+        "### The level",
+        "",
+        f"$${formula}$$",
+        "",
+        *(f"- {line}" for line in legend),
+        "",
+        *table(("Term", "Value ± half-width"), [(symbol, with_half(row)) for symbol, row in terms]),
+    ]
+
+
+def fit_lines(section: Mapping[str, Any]) -> list[str]:
+    """Return the table of the facts of the fit of a quantity.
 
     Args:
         section: The section of the quantity.
     """
     fit = section["fit"]
-    sigma = "none" if fit["sigma2"] is None else number(float(fit["sigma2"]))
-    sentence = (
-        f"Model {section['model']}, request weights by the cube "
-        f"{section['weights'].replace(' x ', ' × ')}. Fit: {FIT_METHODS[fit['method']]}; the variance of "
-        f"the request shift `σ² = {sigma}`; {fit['points']:,} requests, {fit['trials']:,} trials, "
-        f"{fit['failures']:,} failures, {fit['parameters']} parameters; removed bins: "
-        f"{', '.join(fit['dropped']) or 'none'}."
-    )
+    half = fit.get("sigma2_half")
+    if fit["sigma2"] is None:
+        sigma = "none"
+    elif half is None:
+        sigma = number(float(fit["sigma2"]))
+    else:
+        sigma = f"{number(float(fit['sigma2']))} ± {number(float(half))}"
+    kind = "mean over the requests" if fit["method"] == "glmm_heterogeneous" else "common to all requests"
+    rows = [
+        ("Model", section["model"]),
+        ("Weights of the requests", f"by the cube {section['weights'].replace(' x ', ' × ')}"),
+        ("Method", FIT_METHODS[fit["method"]]),
+        (f"Variance of the request shift, {kind}", sigma),
+        ("Requests", f"{fit['points']:,}"),
+        ("Trials", f"{fit['trials']:,}"),
+        ("Failures", f"{fit['failures']:,}"),
+        ("Parameters", str(fit["parameters"])),
+        ("Removed bins", ", ".join(bin_name(name) for name in fit["dropped"]) or "none"),
+    ]
+    lines = ["### The fit", "", *table(("Fact", "Value"), rows)]
     against = fit.get("spread_against_data")
     if against:
-        sentence += (
-            " The variance by the load turned bins against the median request of the data, so the "
-            f"quantity keeps one variance: {'; '.join(against)}."
-        )
-    return sentence
+        lines += [
+            "The variance by the load turned bins against the median request of the data, so the quantity keeps one "
+            f"variance: {'; '.join(against)}.",
+            "",
+        ]
+    return lines
 
 
 def figure_links(folder: str, names: Sequence[str]) -> list[str]:
@@ -243,37 +246,53 @@ def spread_lines(section: Mapping[str, Any]) -> list[str]:
     if spread is None:
         return []
     lines = [
-        f"The variance of the shift depends on the load: `ln σ_j = z_j·γ`, {spread['parameters']} "
-        f"parameters more than one variance, `2·Δ ln L = {number(float(spread['loglik_gain']), 1)}`. "
-        "`σ²` above is the mean over the requests. A group is taken with the other two axes averaged "
+        "### The variance of the request shift",
+        "",
+        "The variance of the shift depends on the load:",
+        "",
+        r"$$\ln\sigma_j = z_j\cdot\gamma$$",
+        "",
+        r"- $\sigma_j$ — the standard deviation of the shift of the request $j$;",
+        r"- $z_j$ — the row of the groups of the load of the request: its text length, density and number of rules;",
+        r"- $\gamma$ — the parameters of the groups.",
+        "",
+        f"It has {spread['parameters']} parameters more than one variance, and "
+        rf"$2\,\Delta\ln L$ = {number(float(spread['loglik_gain']), 1)}. "
+        r"The variance of the table above is the mean over the requests. A group is taken with the other two axes averaged "
         "over the requests.",
         "",
-        "| Axis | Centre of the group | Share of the requests | σ² |",
-        "|---|---|---|---|",
+        r"| Axis | Group | From | To | Share of the requests | $\sigma^2$ |",
+        "|---|---|---|---|---|---|",
     ]
     for letter, name in SPREAD_AXES:
-        for row in spread[letter]:
+        for position, row in enumerate(spread[letter], start=1):
+            low, high = row["bounds"]
             lines.append(
-                f"| {name} | {float(row['center']):.4g} | {number(float(row['share']))} | "
+                f"| {name} | {position} | {bound(float(low))} | {bound(float(high))} | "
+                f"{number(float(row['share']))} | "
                 f"{number(float(row['sigma2']))} ± {number(float(row['half']))} |"
             )
     laws = section.get("spread_laws")
     if laws:
         lines += [
             "",
-            "The approximations through the groups, by the residuals in `ln σ²`, serve the eye.",
+            r"The approximations through the groups, by the residuals in $\ln\sigma^2$, serve the eye.",
             "",
-            "| Axis | Approximation | Parameters | χ² |",
+            r"| Axis | Approximation | Parameters | $\chi^2$ |",
             "|---|---|---|---|",
         ]
         for letter, name in SPREAD_AXES:
             law = laws.get(letter)
             if law is None:
                 continue
-            drawing = spread_drawing(law)
             symbol = SPREAD_SYMBOLS[letter]
+            formula = SPREAD_FORMULAS[law["form"]].replace("{x}", symbol)
+            params = ", ".join(
+                f"${f'{symbol}_0' if key == 'x0' else key}$ = {parameter(float(value))}"
+                for key, value in law["params"].items()
+            )
             lines.append(
-                f"| {name} | `{drawing.formula(symbol)}` | {drawing.parameter_text(law, symbol)} | "
+                f"| {name} | ${formula}$ | {params} | "
                 f"{number(float(law['chi2']), 1)} over {law['n_points']} groups |"
             )
     return [*lines, ""]

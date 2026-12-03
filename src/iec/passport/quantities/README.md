@@ -7,8 +7,8 @@ the common steps in `steps/`.
 
 | Module | Role |
 |---|---|
-| `sync_section` | the section of `P_sync`: model VS-PM, the grid with a plateau, the density and the number of rules, two capacities by the laws and the instruction capacity by the bins |
-| `rule_word_section` | the section of `H`: model VS-PMR, the grid with the levels of its slices, the density, the number of rules and the rule number, the capacities by the laws and by the bins |
+| `sync_section` | the section of `P_sync`: model VS-MP, the length grid with a plateau, the grid of the number of rules and the density with the law of the number of rules through the plateaus of its slices, two capacities by the laws and the instruction capacity along the plateaus |
+| `rule_word_section` | the section of `H`: model VS-PMR, the grid with the levels of its determined slices, the density, the number of rules and the rule number, the capacities by the laws and by the bins |
 | `background_design` | the trials of `F` by the share of the answer and the folded matrix of model V-(s/v)-PM |
 | `background_section` | the section of `F`: model V-(s/v)-PM, four laws through the well determined bins, two capacities by the laws and the instruction capacity by the bins |
 | `steps/` | the common steps of a section |
@@ -18,8 +18,8 @@ stress test of the passport takes its errors (`passport.stress_test`).
 
 ## The steps of a section
 
-Every section goes by the same steps in the same order: the fit with the variance by the load, checked against the median request
-of the data (`steps/median_check`), and the approximations of the spread; the laws of the blocks, each chosen among the candidates
+Every section goes by the same steps in the same order: the fit - for `H` and `F` with the variance by the load, checked against
+the median request of the data (`steps/median_check`), and the approximations of the spread, for `P_sync` with one variance; the laws of the blocks, each chosen among the candidates
 the assignment of forms gives it (`config/passport_laws.yaml`) by the smallest `QAIC`, with the weights `1/(σᵢ² + τ²)`
 (`laws.block_choice`); the slices of a grid by the same rule (`laws.grid_slices`); the level - the sum of the shifts of the blocks;
 the capacities by the laws and by the bins; the rows of the bins. The errors of every law are carried by the full covariance of
@@ -36,7 +36,7 @@ the first stage alone can be saved and the second run again from it (`passport.f
     sync_fit(points, layout, weights) -> SectionFit; sync_from_fit(section, layout, assignment) -> dict
     sync_laws(design, fit, layout, support, assignment) -> dict
     rule_word_section(points, layout, weights, assignment) -> dict
-    rule_word_fit(points, layout, weights) -> SectionFit; rule_word_from_fit(section, layout, assignment) -> dict
+    rule_word_fit(points, layout, weights, *, fitter=None) -> SectionFit; rule_word_from_fit(section, layout, assignment) -> dict
     rule_word_laws(design, fit, support_words, assignment) -> dict
     background_cells(key, D, n, m, aligned, source_text, rule_table) -> BackgroundCells
     answer_share_design(points, layout, weights) -> AnswerShareDesign

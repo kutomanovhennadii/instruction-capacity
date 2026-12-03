@@ -10,7 +10,7 @@ import pytest
 
 from iec.passport.laws.forms.hyperbolic_forms import AsymptoticHyperbolicForm, SlantedHyperbolicForm
 from iec.passport.laws.forms.law_assignment import build_law_assignment, load_law_assignment_config
-from iec.passport.laws.plateau_grid import fit_plateau_law, fit_vs_law, vs_curve
+from iec.passport.laws.plateau_grid import fit_grid_law, fit_plateau_law, fit_vs_law, vs_curve
 from iec.passport.trials.layout.axis_bins import (
     vs_grid_cells,
 )
@@ -235,3 +235,71 @@ def test_a_sharp_plateau_corner_on_a_slice_is_held() -> None:
     assert law.choice.fit.held == (3,)
     assert law.params[3] == pytest.approx(0.001, abs=1e-6)
     assert not np.any(law.rows[3])
+
+
+def _rule_cells(plateaus: Mapping[int, float]) -> tuple[dict[str, float], dict[str, dict[str, float]], list[str]]:
+    """Cells of five slices of the number of rules and five densities on a two-asymptote curve with an own plateau per slice."""
+    theta: dict[str, float] = {}
+    abscissae: dict[str, dict[str, float]] = {}
+    for m_bin in plateaus:
+        for p_bin in range(1, 6):
+            name = f"mp_{m_bin}_{p_bin}"
+            abscissae[name] = {"m": 2.0 ** (m_bin - 1), "p": 2.0 ** (p_bin - 13)}
+            x = math.log2(abscissae[name]["p"] / 2.0**-10)
+            line = -2.0 * x + 6.0
+            gap = line - plateaus[m_bin]
+            theta[name] = 0.5 * (line + plateaus[m_bin] - math.sqrt(gap * gap + 4.0))
+    return theta, abscissae, list(theta)
+
+
+def test_the_grid_law_reads_the_slices_of_the_number_of_rules() -> None:
+    plateaus = {1: 5.0, 2: 4.6, 3: 4.1, 4: 3.7, 5: 3.4}
+    theta, abscissae, names = _rule_cells(plateaus)
+    law = fit_grid_law(
+        theta,
+        0.01 * np.eye(len(names)),
+        names,
+        abscissae,
+        _SLICES,
+        _FORMS,
+        prefix="mp_",
+        bin_key="m_bin",
+        bounds={number: (2 ** (number - 1), 2 ** (number - 1)) for number in plateaus},
+        bounds_key="rules",
+        x_of=lambda point: math.log2(point["p"] / 2.0**-10),
+        u_of=lambda point: math.log2(point["m"]),
+        at_infinity=False,
+    )
+    assert law["status"] == STATUS_MEASURED
+    assert law["slice_law"].shared.tolist() == pytest.approx([-2.0, 6.0, 1.0], abs=1e-4)
+    # The shift is the law of the plateaus at one rule, so the plateau of the first slice reads zero.
+    shift = law["plateau"].shift()
+    assert shift == pytest.approx(float(law["plateau"].value(0.0)[0]))
+    assert [row["rules"] for row in law["slices"]] == [[1, 1], [2, 2], [4, 4], [8, 8], [16, 16]]
+    assert [row["mu_v"] + shift for row in law["slices"]] == pytest.approx(list(plateaus.values()), abs=1e-4)
+    assert [row["m_bin"] for row in law["slices"]] == [1, 2, 3, 4, 5]
+
+
+def test_the_length_grid_is_the_special_case_of_the_grid_law() -> None:
+    layout = _layout_of(640, 64, 32)
+    theta, abscissae = _grid_only(layout, _free_plateaus({1: 4.0, 2: 3.8, 3: 3.0, 4: 1.0, 5: -0.5, 6: -2.0}))
+    names = list(theta)
+    covariance = 0.01 * np.eye(len(names))
+    by_length = fit_vs_law(theta, covariance, names, abscissae, layout, _SLICES, _FORMS)
+    general = fit_grid_law(
+        theta,
+        covariance,
+        names,
+        abscissae,
+        _SLICES,
+        _FORMS,
+        prefix="vs_",
+        bin_key="v_bin",
+        bounds=dict(enumerate(layout.volume_bounds, start=1)),
+        bounds_key="words",
+        x_of=lambda point: math.log2(point["x"]),
+        u_of=lambda point: point["u"],
+        at_infinity=True,
+    )
+    assert [row["mu_v"] for row in general["slices"]] == [row["mu_v"] for row in by_length["slices"]]
+    assert [row["words"] for row in general["slices"]] == [row["words"] for row in by_length["slices"]]

@@ -22,23 +22,16 @@ WITH_SPREAD = {"status": "measured", "fit": {"spread": {"V": [], "P": [], "M": [
 def test_the_shipped_plan_names_the_figures_of_the_passport() -> None:
     plan = load_figure_plan(SHIPPED)
     assert figure_names(plan, "P_sync", MEASURED) == [
-        "S-before-correction",
         "S-after-correction",
-        "plateau-before-correction",
-        "P-before-correction",
-        "P-after-correction",
-        "M-before-correction",
-        "M-after-correction",
+        "plateau-after-correction",
+        "rules-S-after-correction",
+        "rules-plateau-after-correction",
     ]
-    assert figure_names(plan, "H", MEASURED)[-2:] == ["R-before-correction", "R-after-correction"]
+    assert figure_names(plan, "H", MEASURED)[-1:] == ["R-after-correction"]
     assert figure_names(plan, "F", WITH_SPREAD) == [
-        "V-before-correction",
         "V-after-correction",
-        "answer-share-before-correction",
         "answer-share-after-correction",
-        "P-before-correction",
         "P-after-correction",
-        "M-before-correction",
         "M-after-correction",
         "spread-V",
         "spread-P",

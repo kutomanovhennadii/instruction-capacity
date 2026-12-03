@@ -57,5 +57,8 @@ A line of the log reads `<quantity>: <message> [<code>]`; the notes stay in `Var
 ## Boundaries
 
 A new path is a class of the interface and a place in the chain; `check_chain` rejects a path that comes before the fit it
-builds on. A new check is a class of its interface and an entry of `NUMERICAL_CHECKS`. A shunt or a check that would change the
-numbers of a passport is a decision about the passport, not a change of this folder.
+builds on. A path reads in `FitProblem` the rows, the weights, the GLMM fitter, the keys of the requests, their loads and the
+names of the columns in their order (`names`), so a path that starts from the estimates of another fit places them by name:
+a caller that fits the same quantity again on grown data may start the GLMM from its previous fit. A new check is a class of its interface
+and an entry of `NUMERICAL_CHECKS`. A shunt or a check that would change the numbers of a passport is a decision about the
+passport, not a change of this folder.

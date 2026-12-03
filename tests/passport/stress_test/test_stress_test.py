@@ -40,7 +40,11 @@ def _section(quantity: str, laws: dict[str, Any], **extra: Any) -> dict[str, Any
         form = next(
             item for item in ASSIGNMENT.forms_of(quantity, block) if item.name == law["law_form"]
         )
-        names = [name for name in form.parameters if not (key == "slices" and name == SLICE_LEVEL)]
+        names = [
+            name
+            for name in form.parameters
+            if not (key in ("slices", "rules_slices") and name == SLICE_LEVEL)
+        ]
         parts.append({"part": key, "names": names})
         vector += [float(law["params"][name]) for name in names]
     matrix = (0.01 * np.eye(len(vector))).tolist()
@@ -63,8 +67,8 @@ def _passport(h_level: float = 10.0, rule_bin: int = 9, sync_rules: float = -0.1
         {
             "grid": _flat_slices(),
             "grid_plateau": _line(50.0, -0.1),
-            "density": _line(0.0, 0.0),
-            "table_size": _line(0.0, sync_rules),
+            "rules_grid": _flat_slices(),
+            "rules_plateau": _line(0.0, sync_rules),
         },
     )
     rule = _section(
@@ -179,3 +183,18 @@ def test_the_statuses_without_a_point() -> None:
         "protocol": {"density": 0.5, "words_per_rule": 50, "point_error": 0.5},
         "status": "no_laws",
     }
+
+
+def test_the_synchronization_charges_the_fall_of_the_law_to_the_rules_and_the_rest_to_the_density() -> None:
+    # The slices fall by one logit per log₂ p at every number of rules: at p = 0.5 (x = 9) the rest of the fall is the density.
+    passport = _passport()
+    passport["P_sync"]["laws"]["rules_grid"] = {
+        "law_form": "binary_exponential",
+        "params": {"A": 1.0, "gamma": 0.0},
+    }
+    section = passport["P_sync"]
+    section["law_covariance"] = _section("P_sync", section["laws"])["law_covariance"]
+    influence = stress_test_section(passport, ASSIGNMENT)["synchronization"]["influence"]
+    total = sum(influence[load]["value"] for load in ("length", "density", "rules"))
+    assert total == pytest.approx(100.0, abs=1e-6)
+    assert influence["density"]["value"] > 0.0

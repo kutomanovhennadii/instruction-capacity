@@ -17,8 +17,8 @@ quantities:
     blocks:
       grid_slices: {forms: [asymptotic_hyperbolic, slanted_hyperbolic, binary_exponential]}   # a length slice over log2 of the word number
       grid_plateau: {forms: [slanted_hyperbolic, linear, binary_exponential]}   # the plateaus over log2(v/20)
-      density: {forms: [slanted_hyperbolic, linear, binary_exponential]}        # over log2(p/2^-10)
-      table_size: {forms: [linear, slanted_hyperbolic, binary_exponential]}     # over log2 of the number of rules
+      rules_slices: {forms: [shared_line_hyperbolic, binary_exponential]}      # a slice of a bin of the number of rules over log2(p/2^-10)
+      rules_plateau: {forms: [linear, slanted_hyperbolic, binary_exponential]} # the plateaus of the slices over log2 of the number of rules
     spread: {V: logarithmic, P: logarithmic, M: fractional_hyperbolic}
   H:
     blocks:

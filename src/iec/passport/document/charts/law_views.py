@@ -35,6 +35,7 @@ FORM_LABELS = {
     "linear": "line",
     "slanted_hyperbolic": "slanted hyperbola",
     "asymptotic_hyperbolic": "two-asymptote hyperbola",
+    "shared_line_hyperbolic": "two-asymptote hyperbola",
     "two_slope_hyperbolic": "two-slope hyperbola",
     "binary_exponential": "binary exponential",
     "saturation": "saturation",
@@ -69,23 +70,45 @@ class AxisView:
 
 @dataclass(frozen=True, slots=True, eq=False)
 class SliceView:
-    """The law of every determined length slice of the grid, its label and the shift of the grid."""
+    """The cells of a grid by slices, after the correction, and the curves of its determined slices.
 
-    slices: Mapping[int, Curve]
+    ``cells`` - the points ``(x, value, half-width)`` of every slice, by its number; ``names`` - the label of every slice;
+    ``curves`` - the curve of a determined slice over ``x`` after the correction; ``grids`` - the abscissae of the curves;
+    ``label`` - the label of the law of the slices; ``shift`` - the shift of the grid; ``joined`` - whether the points of a slice are
+    joined by a line; ``xlabel`` - the label of the abscissa; ``title`` - what the points are in the title.
+    """
+
+    cells: Mapping[int, Sequence[tuple[float, float, float]]]
+    names: Mapping[int, str]
+    curves: Mapping[int, Curve]
+    grids: Mapping[int, np.ndarray]
     label: str
     shift: float
+    joined: bool
+    xlabel: str
+    title: str
 
 
 @dataclass(frozen=True, slots=True, eq=False)
 class PlateauView:
-    """The levels of the slices by the text length, the law of the level and its abscissae."""
+    """The levels of the determined slices after the correction, the law of the levels and what a slice without a level holds.
 
-    words: Sequence[float]
+    ``load`` - the abscissae of the determined slices; ``levels`` and ``halves`` - their levels after the correction and own
+    half-widths; ``lost`` - the abscissae of the slices that are not determined; ``curve`` - the law after the correction;
+    ``grid`` - its abscissae; ``shift`` - the shift; ``note`` - a line under the points.
+    """
+
+    load: Sequence[float]
     levels: Sequence[float]
     halves: Sequence[float]
+    lost: Sequence[float]
     curve: Curve
     label: str
     grid: np.ndarray
+    shift: float
+    xlabel: str
+    title: str
+    note: str = ""
 
 
 def chosen_form(law: Mapping[str, Any], forms: Sequence[LawForm]) -> tuple[LawForm, np.ndarray]:
@@ -145,29 +168,12 @@ def _axis_view(
     )
 
 
-def sync_density(section: Mapping[str, Any], forms: Sequence[LawForm]) -> AxisView:
-    """Return the density of P_sync: its law over ``log₂(p/2⁻¹⁰)``."""
-    return _axis_view(
-        section, forms, "density", "P", lambda p: np.log2(p / P_ZERO),
-        float(section["shifts"]["delta_P"]["value"]), "replacement density",
-        "p = m/D: replacement density (centre of mass of the bin)", None,
-    )
-
-
 def rule_density(section: Mapping[str, Any], forms: Sequence[LawForm]) -> AxisView:
     """Return the density of H: its law over ``log₂(p/2⁻¹⁰)``."""
     return _axis_view(
         section, forms, "density", "P", lambda p: np.log2(p / P_ZERO),
         float(section["shifts"]["mu_P"]["value"]), "replacement density",
         "p = m/D: replacement density (centre of mass of the bin)", None,
-    )
-
-
-def sync_table(section: Mapping[str, Any], forms: Sequence[LawForm]) -> AxisView:
-    """Return the number of rules of P_sync: its law over ``log₂ m``."""
-    return _axis_view(
-        section, forms, "table_size", "M", np.log2, float(section["shifts"]["delta_M"]["value"]),
-        "number of rules", "m: number of rules (centre of mass of the bin)", 1.0,
     )
 
 
@@ -235,85 +241,222 @@ def background_rules(section: Mapping[str, Any], forms: Sequence[LawForm]) -> Ax
     )
 
 
-def _slices(
-    section: Mapping[str, Any],
+def _slice_label(law: Mapping[str, Any], form: LawForm) -> str:
+    """Return the label of the law of slices: its form and its shared parameters."""
+    params = ", ".join(f"{name} = {parameter(float(value), digits=3)}" for name, value in law["params"].items())
+    return f"{FORM_LABELS.get(form.name, form.name)} of a slice: {params}, every slice its own level μ"
+
+
+def _slice_curves(
+    law: Mapping[str, Any],
     forms: Sequence[LawForm],
-    rows: Sequence[Mapping[str, Any]],
-    level_of: Callable[[Mapping[str, Any]], float],
+    levels: Mapping[int, float],
     shift: float,
-) -> SliceView:
-    """Return the slices of a grid by the form the law of the slices chose, every slice at its level."""
-    law = section["laws"]["grid"]
+    abscissa: Curve,
+) -> tuple[dict[int, Curve], LawForm]:
+    """Return the curve of every slice of the given level by the form the law of the slices chose, after the correction."""
     form = next(item for item in forms if item.name == law["law_form"])
     shared = published_shared(law, form)
 
-    def slice_curve(level: float) -> Curve:
-        """Return the curve of a slice of a level."""
-        return lambda s: slice_value(form, shared, level, np.log2(s))
+    def curve_of(level: float) -> Curve:
+        """Return the curve of a slice of a level, minus the shift of the grid."""
+        return lambda load: slice_value(form, shared, level, abscissa(np.asarray(load, dtype=float))) - shift
 
-    params = ", ".join(f"{name} = {parameter(float(value), digits=3)}" for name, value in law["params"].items())
+    return {number: curve_of(level) for number, level in levels.items()}, form
+
+
+def _grid_cells(rows: Sequence[Mapping[str, Any]], key: str, x_key: str) -> dict[int, list[tuple[float, float, float]]]:
+    """Return the cells of a grid by its slices: the abscissa, the value after the correction, the own half-width."""
+    cells: dict[int, list[tuple[float, float, float]]] = {}
+    for row in rows:
+        if "raw" in row:
+            cells.setdefault(int(row[key]), []).append(
+                (float(row[x_key]), float(row["restored"]), float(row["raw_half"]))
+            )
+    return {number: sorted(points) for number, points in cells.items()}
+
+
+def _length_slices(
+    section: Mapping[str, Any], forms: Sequence[LawForm], shift: float, levels: Mapping[int, float]
+) -> SliceView:
+    """Return the slices of a length grid, every determined slice at its level in the coding of the fit."""
+    rows = section["bins"]["grid"]
+    cells = _grid_cells(rows, "v_bin", "x")
+    names = {
+        int(row["v_bin"]): f"text {row['words'][0]}–{row['words'][1]} words" for row in rows if "raw" in row
+    }
+    law = section["laws"]["grid"]
+    curves, form = _slice_curves(law, forms, levels, shift, np.log2)
+    grids = {
+        number: np.geomspace(1.0, max(x for x, _, _ in cells[number]) * 1.2, 200)
+        for number in curves
+        if number in cells
+    }
     return SliceView(
-        slices={int(row["v_bin"]): slice_curve(level_of(row)) for row in rows},
-        label=f"{FORM_LABELS.get(form.name, form.name)} of a slice: {params}, every slice its own level μ",
+        cells=cells,
+        names=names,
+        curves={number: curve for number, curve in curves.items() if number in grids},
+        grids=grids,
+        label=_slice_label(law, form),
         shift=shift,
+        joined=True,
+        xlabel="s: word number by the reference (centre of mass of the cell)",
+        title="cells by length slices",
     )
 
 
 def sync_slices(section: Mapping[str, Any], forms: Sequence[LawForm]) -> SliceView:
     """Return the determined slices of P_sync, every one at its level in the coding of the fit."""
     shift = float(section["shifts"]["delta_VS"]["value"])
-    determined = [row for row in section["bins"]["slices"] if row.get("determined")]
-    return _slices(section, forms, determined, lambda row: float(row["mu_v"]) + shift, shift)
+    levels = {
+        int(row["v_bin"]): float(row["mu_v"]) + shift
+        for row in section["bins"]["slices"]
+        if row.get("determined")
+    }
+    return _length_slices(section, forms, shift, levels)
 
 
 def rule_slices(section: Mapping[str, Any], forms: Sequence[LawForm]) -> SliceView:
-    """Return the slices of H, every one at its level."""
-    return _slices(
-        section,
-        forms,
-        section["bins"]["slices"],
-        lambda row: float(row["mu_v"]),
-        float(section["shifts"]["mu_0"]["value"]),
+    """Return the determined slices of H, every one at its level in the coding of the fit."""
+    shift = float(section["shifts"]["mu_0"]["value"])
+    levels = {
+        int(row["v_bin"]): float(row["mu_v"])
+        for row in section["bins"]["slices"]
+        if row.get("determined")
+    }
+    return _length_slices(section, forms, shift, levels)
+
+
+def rules_slices(section: Mapping[str, Any], forms: Sequence[LawForm]) -> SliceView:
+    """Return the slices of the number of rules of P_sync over the density, the determined ones with their curves."""
+    shift = float(section["shifts"]["delta_M"]["value"])
+    rows = section["bins"]["rules_grid"]
+    cells = _grid_cells(rows, "m_bin", "p")
+    names = {
+        int(row["m_bin"]): (
+            "1 rule" if row["rules"] == [1, 1] else f"{row['rules'][0]}–{row['rules'][1]} rules"
+        )
+        for row in rows
+    }
+    levels = {
+        int(row["m_bin"]): float(row["mu_v"]) + shift
+        for row in section["bins"]["rules_slices"]
+        if row.get("determined")
+    }
+    law = section["laws"]["rules_grid"]
+    curves, form = _slice_curves(law, forms, levels, shift, lambda p: np.log2(p / P_ZERO))
+    grids = {
+        number: np.geomspace(min(x for x, _, _ in cells[number]) / 2.0, 1.0, 200)
+        for number in curves
+        if number in cells
+    }
+    return SliceView(
+        cells=cells,
+        names=names,
+        curves={number: curve for number, curve in curves.items() if number in grids},
+        grids=grids,
+        label=_slice_label(law, form),
+        shift=shift,
+        joined=False,
+        xlabel="p = m/D: replacement density (centre of mass of the bin)",
+        title="cells by slices of the number of rules",
+    )
+
+
+def _plateau_view(
+    law: Mapping[str, Any],
+    forms: Sequence[LawForm],
+    rows: Sequence[Mapping[str, Any]],
+    shift: float,
+    levels_are_raw: bool,
+    load_of: Callable[[float], float],
+    abscissa: Curve,
+    half_of: Callable[[Mapping[str, Any]], float],
+    xlabel: str,
+    title: str,
+    low: float,
+    note: str = "",
+) -> PlateauView:
+    """Return the levels of the slices of a grid after the correction and the law of the levels."""
+    form, params = chosen_form(law, forms)
+    determined = [row for row in rows if row.get("determined")]
+    load = [load_of(float(row["u"])) for row in determined]
+    top = max(load) * 1.3 if load else 2.0 * low
+    return PlateauView(
+        load=load,
+        levels=[float(row["mu_v"]) - (shift if levels_are_raw else 0.0) for row in determined],
+        halves=[half_of(row) for row in determined],
+        lost=[load_of(float(row["u"])) for row in rows if not row.get("determined")],
+        curve=lambda x: form.value(params, abscissa(np.asarray(x, dtype=float))) - shift,
+        label=law_label(law, form),
+        grid=np.geomspace(low, top, 300),
+        shift=shift,
+        xlabel=xlabel,
+        title=title,
+        note=note,
     )
 
 
 def sync_plateau(section: Mapping[str, Any], forms: Sequence[LawForm]) -> PlateauView:
-    """Return the plateaus of P_sync: the law of the plateau over ``log₂(v/20)``."""
-    law = section["laws"]["grid_plateau"]
-    form, params = chosen_form(law, forms)
-    shift = float(section["shifts"]["delta_VS"]["value"])
-    determined = [row for row in section["bins"]["slices"] if row.get("determined")]
-    words = [REFERENCE_WORDS * 2.0 ** float(row["u"]) for row in determined]
-    return PlateauView(
-        words=words,
-        levels=[float(row["mu_v"]) + shift for row in determined],
-        halves=[1.96 * float(row["se_fit"]) for row in determined],
-        curve=lambda v: form.value(params, np.log2(np.asarray(v, dtype=float) / REFERENCE_WORDS)),
-        label=f"law of the plateau, {law_label(law, form)}",
-        grid=np.geomspace(REFERENCE_WORDS, max(words) * 1.3, 300),
+    """Return the plateaus of P_sync over the text length: the levels and the law of the plateau, minus the shift of the grid."""
+    return _plateau_view(
+        section["laws"]["grid_plateau"],
+        forms,
+        section["bins"]["slices"],
+        float(section["shifts"]["delta_VS"]["value"]),
+        False,
+        lambda u: REFERENCE_WORDS * 2.0**u,
+        lambda v: np.log2(v / REFERENCE_WORDS),
+        lambda row: 1.96 * float(row["se_fit"]),
+        "v = D·n: text length, words",
+        "levels of the length slices",
+        REFERENCE_WORDS,
     )
 
 
 def rule_plateau(section: Mapping[str, Any], forms: Sequence[LawForm]) -> PlateauView:
-    """Return the levels of the slices of H: the law of the levels over ``log₂(v/20)``."""
-    law = section["laws"]["grid_plateau"]
-    form, params = chosen_form(law, forms)
-    rows = section["bins"]["slices"]
-    words = [REFERENCE_WORDS * 2.0 ** float(row["u"]) for row in rows]
-    return PlateauView(
-        words=words,
-        levels=[float(row["mu_v"]) for row in rows],
-        halves=[float(row["half"]) for row in rows],
-        curve=lambda v: form.value(params, np.log2(np.asarray(v, dtype=float) / REFERENCE_WORDS)),
-        label=f"law of the levels, {law_label(law, form)}",
-        grid=np.geomspace(REFERENCE_WORDS, max(words) * 1.3, 300),
+    """Return the levels of the slices of H over the text length, minus the shift of the grid."""
+    return _plateau_view(
+        section["laws"]["grid_plateau"],
+        forms,
+        section["bins"]["slices"],
+        float(section["shifts"]["mu_0"]["value"]),
+        True,
+        lambda u: REFERENCE_WORDS * 2.0**u,
+        lambda v: np.log2(v / REFERENCE_WORDS),
+        lambda row: float(row["half"]),
+        "v = D·n: text length, words",
+        "levels of the length slices",
+        REFERENCE_WORDS,
+    )
+
+
+def rules_plateau(section: Mapping[str, Any], forms: Sequence[LawForm]) -> PlateauView:
+    """Return the plateaus of P_sync over the number of rules, zero at one rule, with the composition of the level."""
+    shifts = section["shifts"]
+    delta_vs, delta_m = float(shifts["delta_VS"]["value"]), float(shifts["delta_M"]["value"])
+    note = (
+        f"α = δ_VS + δ_M = {number(delta_vs)} + {number(delta_m)} = "
+        f"{number(float(section['alpha']['value']))}"
+    )
+    return _plateau_view(
+        section["laws"]["rules_plateau"],
+        forms,
+        section["bins"]["rules_slices"],
+        delta_m,
+        False,
+        lambda u: 2.0**u,
+        np.log2,
+        lambda row: 1.96 * float(row["se_fit"]),
+        "m: number of rules",
+        "plateaus of the slices of the number of rules",
+        1.0,
+        note,
     )
 
 
 #: The views of the axes by the pair «quantity, block» of the assignment of forms.
 AXIS_VIEWS: Mapping[tuple[str, str], Callable[[Mapping[str, Any], Sequence[LawForm]], AxisView]] = {
-    ("P_sync", "density"): sync_density,
-    ("P_sync", "table_size"): sync_table,
     ("H", "density"): rule_density,
     ("H", "table_size"): rule_table,
     ("H", "rule_position"): rule_position,
@@ -322,9 +465,10 @@ AXIS_VIEWS: Mapping[tuple[str, str], Callable[[Mapping[str, Any], Sequence[LawFo
     ("F", "density"): background_density,
     ("F", "table_size"): background_rules,
 }
-#: The views of the slices of the grid by the pair «quantity, block».
+#: The views of the slices of a grid by the pair «quantity, block».
 SLICE_VIEWS: Mapping[tuple[str, str], Callable[[Mapping[str, Any], Sequence[LawForm]], SliceView]] = {
     ("P_sync", "grid_slices"): sync_slices,
+    ("P_sync", "rules_slices"): rules_slices,
     ("H", "grid_slices"): rule_slices,
 }
 #: The views of the plateaus of the slices by the pair «quantity, block».
@@ -332,6 +476,7 @@ PLATEAU_VIEWS: Mapping[
     tuple[str, str], Callable[[Mapping[str, Any], Sequence[LawForm]], PlateauView]
 ] = {
     ("P_sync", "grid_plateau"): sync_plateau,
+    ("P_sync", "rules_plateau"): rules_plateau,
     ("H", "grid_plateau"): rule_plateau,
 }
 

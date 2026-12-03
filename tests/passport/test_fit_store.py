@@ -50,6 +50,7 @@ def test_the_saved_fit_has_three_quantities_and_no_rows_of_a_fit(
     data = json.loads(write_passport_fits(fits, tmp_path / "fits.json").read_text(encoding="utf-8"))
     assert data["format_version"] == FITS_FORMAT_VERSION
     assert list(data["sections"]) == ["P_sync", "H", "F"]
+    assert data["conditions"]["points"]["answered"] == fits.points
     assert data["sections"]["F"]["kind"] == "answer_share"
     assert "x" not in data["sections"]["P_sync"]["design"]
 
@@ -63,3 +64,11 @@ def test_a_missing_file_and_a_newer_format_are_refused(tmp_path: Path) -> None:
     with pytest.raises(ContractViolationError) as caught:
         read_passport_fits(newer)
     assert caught.value.error_code == "FORMAT_VERSION_UNSUPPORTED"
+
+
+def test_a_saved_fit_of_an_older_format_is_refused(tmp_path: Path) -> None:
+    old = tmp_path / "old.json"
+    old.write_text(json.dumps({"format_version": FITS_FORMAT_VERSION - 1}), encoding="utf-8")
+    with pytest.raises(PassportError) as caught:
+        read_passport_fits(old)
+    assert caught.value.error_code == PASSPORT_FITS_INVALID

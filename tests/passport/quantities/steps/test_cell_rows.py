@@ -55,4 +55,6 @@ def test_a_cell_gives_its_coefficient_minus_the_shift_and_the_law_of_its_slice()
     assert rows[0]["restored_half"] == pytest.approx(1.96 * 0.5)
     assert rows[0]["law"] == pytest.approx(2.0)
     assert rows[1]["words"] == [41, 80]
+    assert rows[0]["s_words"] == [1, 10]
+    assert rows[0]["points"] == 0
     assert "raw" not in rows[1]

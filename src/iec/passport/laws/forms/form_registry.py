@@ -21,6 +21,7 @@ from iec.passport.laws.forms.hyperbolic_forms import (
     AsymptoticHyperbolicForm,
     FractionalHyperbolicForm,
     HyperbolicForm,
+    SharedLineHyperbolicForm,
     SlantedHyperbolicForm,
     TwoSlopeHyperbolicForm,
 )
@@ -57,6 +58,7 @@ LAW_FORMS: Mapping[str, FormSpec] = {
     "slanted_hyperbolic": FormSpec(SlantedHyperbolicForm),
     "two_slope_hyperbolic": FormSpec(TwoSlopeHyperbolicForm),
     "asymptotic_hyperbolic": FormSpec(AsymptoticHyperbolicForm),
+    "shared_line_hyperbolic": FormSpec(SharedLineHyperbolicForm),
     "exponential": FormSpec(ExponentialForm),
     "binary_exponential": FormSpec(BinaryExponentialForm),
     "saturation": FormSpec(SaturationForm),

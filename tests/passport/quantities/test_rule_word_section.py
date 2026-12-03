@@ -5,10 +5,12 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+import iec.passport.quantities.rule_word_section as rule_word_section
 from iec.passport.fitting.load_spread import LoadSpread, SpreadAxis
 from iec.passport.laws.block_choice import BlockChoice, BlockLaw
 from iec.passport.laws.forms.growth_forms import BinaryExponentialForm, SaturationForm
@@ -382,3 +384,48 @@ def test_the_capacities_of_h_do_not_depend_on_the_spread() -> None:
         assert "thresholds" not in section
     # Two groups of an axis are too few for an approximation of its variance.
     assert rules["spread_laws"] == {}
+
+
+def test_the_first_stage_fits_by_the_given_chain(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+    design = SimpleNamespace(point_keys=("a",))
+    monkeypatch.setattr(rule_word_section, "build_design", lambda *args: design)
+    monkeypatch.setattr(rule_word_section, "request_loads", lambda *args: {})
+    monkeypatch.setattr(rule_word_section, "requests_of", lambda *args: [])
+    monkeypatch.setattr(rule_word_section, "axis_bins", lambda *args: {})
+    monkeypatch.setattr(rule_word_section, "light_design", lambda found: found)
+
+    def checked(*args: object, fitter: object = None) -> str:
+        seen["fitter"] = fitter
+        return "fit"
+
+    monkeypatch.setattr(rule_word_section, "checked_fit", checked)
+    chain = object()
+
+    section = rule_word_section.rule_word_fit(
+        [SimpleNamespace(D=4, n=5)], None, {"a": 1.0}, fitter=chain  # type: ignore[arg-type]
+    )
+
+    assert seen["fitter"] is chain
+    assert (section.fit, section.support) == ("fit", 20.0)
+
+
+def test_a_slice_of_one_cell_is_undetermined_and_stays_out_of_the_law_of_the_levels() -> None:
+    design, fit = _known_fit()
+    dropped = {f"vs_3_{s_bin}" for s_bin in range(2, 5)}
+    keep = [index for index, name in enumerate(fit.names) if name not in dropped]
+    reduced = replace(
+        fit,
+        names=tuple(fit.names[index] for index in keep),
+        theta=tuple(fit.theta[index] for index in keep),
+        se=tuple(fit.se[index] for index in keep),
+        covariance=tuple(tuple(fit.covariance[i][j] for j in keep) for i in keep),
+        sigma2_covariance=(*([0.0] * len(keep)), 0.01),
+    )
+    section = rule_word_laws(design, reduced, 10240.0, ASSIGNMENT)
+    rows = {row["v_bin"]: row for row in section["bins"]["slices"]}
+    assert rows[3]["determined"] is False
+    assert rows[3]["reason"] == "fewer than two cells"
+    assert "mu_v" not in rows[3]
+    assert rows[4]["determined"] is True
+    assert section["laws"]["grid_plateau"]["n_points"] == 7

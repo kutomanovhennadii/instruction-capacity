@@ -19,6 +19,10 @@
     "input_usd_per_million": 0.15,
     "output_usd_per_million": 0.6
   },
+  "purchased": {
+    "first": "2026-09-29",
+    "last": "2026-11-05"
+  },
   "files": {
     "points.jsonl.gz": "2a8cce2f35bc70805cab07ce6e2faef1f43690a0bcd165c183212061e1eb5a2a"
   }

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from iec.passport.laws.block_choice import LawStack
-from iec.passport.quantities.steps.law_capacity import root_capacity_row
+from iec.passport.quantities.steps.law_capacity import beyond_range_row, root_capacity_row
 
 #: A law ``level + slope·x`` of two parameters, one coefficient each.
 STACK = LawStack({"law": (np.array([3.0, -1.0]), np.eye(2))})
@@ -59,3 +59,13 @@ def test_a_root_past_the_ceiling_is_given_as_none() -> None:
     )
     assert row["value"] is None
     assert row["status"] == "no_slope"
+
+
+def test_a_root_past_the_end_of_the_search_is_written_as_beyond_the_range() -> None:
+    assert beyond_range_row("instruction_capacity") == {
+        "key": "instruction_capacity",
+        "level": 0.5,
+        "method": "law",
+        "value": None,
+        "status": "beyond_range",
+    }

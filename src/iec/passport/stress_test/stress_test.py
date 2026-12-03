@@ -13,6 +13,9 @@ and the share of the answer of ``F``), density, and rules - the number of rules 
 list. The zero of the prices is 20 words and the start of the answer, the density at the shift of its law (its asymptote at
 ``p → 0`` or its value at ``p = 2⁻¹⁰``; the top of its law for ``F``), one rule and the first place of the list. A word of
 the text belongs to every rule with the same chance, so its price of rules is the mean price of the places over the list.
+For ``P_sync`` the number of rules and the density act together, on the grid of their cells: the price of the rules is the
+fall of the law of the number of rules from one rule, the same law that gives the instruction capacity, and the price of the
+density is the rest of the fall, from the plateau of the slice of the rules to the curve of the slice at the density 0.5.
 
 At the point the section gives the task in words and rules; the structure of the errors of the last word per 100 combined
 errors - synchronization ``1 − P_sync``, replacements ``P_sync·(1 − H)`` and, over them, the misfires on background words ``P_sync·F``;
@@ -70,8 +73,8 @@ PARTS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "P_sync": (
         ("slices", "grid", "grid_slices"),
         ("plateau", "grid_plateau", "grid_plateau"),
-        ("density", "density", "density"),
-        ("table", "table_size", "table_size"),
+        ("rules_slices", "rules_grid", "rules_slices"),
+        ("rules_plateau", "rules_plateau", "rules_plateau"),
     ),
     "H": (
         ("slices", "grid", "grid_slices"),
@@ -220,13 +223,29 @@ class _Quantity:
         length = plateau_zero - slice_value(
             self._forms["slices"], vector[self._parts["slices"]], level, np.log2(words)
         )
+        if self.quantity == "P_sync":
+            rules_zero = self._at(vector, "rules_plateau", 0.0)
+            level_m = self._at(vector, "rules_plateau", math.log2(m))
+            at_point = float(
+                slice_value(
+                    self._forms["rules_slices"],
+                    vector[self._parts["rules_slices"]],
+                    level_m,
+                    np.array([X_DENSITY]),
+                )[0]
+            )
+            return (
+                plateau_zero + rules_zero,
+                length,
+                np.array([rules_zero - level_m]),
+                np.ones(1),
+                level_m - at_point,
+            )
         density_zero = block_shift(self._forms["density"], vector[self._parts["density"]], True)
         density = density_zero - self._at(vector, "density", X_DENSITY)
         table_zero = self._at(vector, "table", 0.0)
         count = table_zero - self._at(vector, "table", math.log2(m))
         zero = plateau_zero + density_zero + table_zero
-        if self.quantity == "P_sync":
-            return zero, length, np.array([count]), np.ones(1), density
         places, shares = _grid(m)
         rule_zero = self._at(vector, "rule", 0.0)
         rules = count + (rule_zero - self._law(vector, "rule", np.log2(places)))

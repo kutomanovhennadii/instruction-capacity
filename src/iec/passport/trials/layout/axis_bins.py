@@ -25,6 +25,13 @@ def doub_bin(value: int) -> int:
     return 1 if value <= 1 else int(math.floor(math.log2(value - 1))) + 2
 
 
+def position_bounds(number: int) -> tuple[int, int]:
+    """Return the first and the last word number of a word-position bin: ``1–10``, ``11–20``, ``21–40``, ..."""
+    if number <= 1:
+        return 1, WORDS_PER_LINE
+    return WORDS_PER_LINE * 2 ** (number - 2) + 1, WORDS_PER_LINE * 2 ** (number - 1)
+
+
 def vs_grid_tops(layout: BinLayout) -> tuple[int, ...]:
     """Return, per length bin, the last word-position bin of the answer.
 

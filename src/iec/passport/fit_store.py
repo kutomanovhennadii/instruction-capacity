@@ -28,11 +28,17 @@ from iec.passport.fitting.load_spread import LoadSpread, SpreadAxis
 from iec.passport.fitting.variable_fit import VariableFit
 from iec.passport.quantities.background_design import AnswerShareDesign, BinTally
 from iec.passport.quantities.steps.section_fit import SectionFit
-from iec.passport.trials.design.folded_design import AxisBin, AxisTable, GridCell, VariableDesign
+from iec.passport.trials.design.folded_design import (
+    AxisBin,
+    AxisTable,
+    CrossCell,
+    GridCell,
+    VariableDesign,
+)
 from iec.passport.trials.layout.bin_layout import BinLayout
 
 #: The version of the format of the saved fit that this code writes.
-FITS_FORMAT_VERSION = 1
+FITS_FORMAT_VERSION = 2
 #: Error code of a file that is not a saved fit.
 PASSPORT_FITS_INVALID = "PASSPORT_FITS_INVALID"
 #: The kinds of the design of a quantity in the file.
@@ -43,7 +49,7 @@ T = TypeVar("T")
 
 @dataclass(frozen=True, slots=True, eq=False)
 class PassportFits:
-    """The first stage of a passport: the facts of the measurement, the layout and the three fits."""
+    """The first stage of a passport: the facts of the measurement, the layout, the three fits, the conditions."""
 
     model_id: str
     name: str
@@ -51,6 +57,7 @@ class PassportFits:
     weighting: Mapping[str, Any]
     layout: BinLayout
     sections: Mapping[str, SectionFit]
+    conditions: Mapping[str, Any]
 
 
 def _plain(value: Any) -> Any:
@@ -139,6 +146,8 @@ def _design_record(design: VariableDesign) -> dict[str, Any]:
             for letter, table in design.axes.items()
         },
         "abscissae": _plain(design.abscissae),
+        "cross": [_record(cell) for cell in design.cross],
+        "cross_reference": None if design.cross_reference is None else list(design.cross_reference),
     }
 
 
@@ -163,6 +172,12 @@ def _design_of(data: Mapping[str, Any]) -> VariableDesign:
             for letter, table in data["axes"].items()
         },
         abscissae={name: dict(point) for name, point in data["abscissae"].items()},
+        cross=tuple(_flat(CrossCell, item) for item in data["cross"]),
+        cross_reference=(
+            None
+            if data["cross_reference"] is None
+            else (int(data["cross_reference"][0]), int(data["cross_reference"][1]))
+        ),
     )
 
 
@@ -174,6 +189,7 @@ def _tally_record(tally: BinTally) -> dict[str, Any]:
         "weighted": tally.weighted,
         "total": tally.total,
         "failing": None if tally.failing is None else list(tally.failing.values()),
+        "points": tally.points,
     }
 
 
@@ -186,6 +202,7 @@ def _tally_of(data: Mapping[str, Any]) -> BinTally:
         data["weighted"],
         data["total"],
         None if failing is None else {str(place): weight for place, weight in enumerate(failing)},
+        data["points"],
     )
 
 
@@ -203,6 +220,10 @@ def _section_record(section: SectionFit) -> dict[str, Any]:
             "centers": _plain(design.centers),
             "references": dict(design.references),
             "largest_words": design.largest_words,
+            "bounds": {
+                letter: {name: list(bounds) for name, bounds in by_name.items()}
+                for letter, by_name in design.bounds.items()
+            },
         }
     else:
         shaped = {"kind": FOLDED, "design": _design_record(design)}
@@ -223,6 +244,10 @@ def _section_of(data: Mapping[str, Any]) -> SectionFit:
             centers={letter: dict(centers) for letter, centers in data["centers"].items()},
             references=dict(data["references"]),
             largest_words=int(data["largest_words"]),
+            bounds={
+                letter: {name: (bounds[0], bounds[1]) for name, bounds in by_name.items()}
+                for letter, by_name in data["bounds"].items()
+            },
         )
     return SectionFit(design, _fit_of(data["fit"]), data["support"])
 
@@ -243,6 +268,7 @@ def write_passport_fits(fits: PassportFits, path: Path) -> Path:
         "name": fits.name,
         "points": fits.points,
         "weighting": _plain(fits.weighting),
+        "conditions": _plain(fits.conditions),
         "layout": _record(fits.layout),
         "sections": {quantity: _section_record(section) for quantity, section in fits.sections.items()},
     }
@@ -254,7 +280,8 @@ def read_passport_fits(path: Path) -> PassportFits:
     """Read the saved fit of a passport.
 
     Raises:
-        PassportError: ``PASSPORT_FITS_INVALID`` - the file is missing or is not JSON.
+        PassportError: ``PASSPORT_FITS_INVALID`` - the file is missing, is not JSON or is of an older
+            format.
         ContractViolationError: ``PASSPORT_FITS_INVALID`` - the file is not a JSON object or its
             version is broken; ``FORMAT_VERSION_UNSUPPORTED`` - its version is newer than this code.
     """
@@ -267,6 +294,11 @@ def read_passport_fits(path: Path) -> PassportFits:
     check_format_version(
         data, FITS_FORMAT_VERSION, invalid_code=PASSPORT_FITS_INVALID, what="the saved fit"
     )
+    version = data.get("format_version", 1)
+    if version < FITS_FORMAT_VERSION:
+        raise PassportError(
+            f"the saved fit {path} is of format {version}: build it again", error_code=PASSPORT_FITS_INVALID
+        )
     return PassportFits(
         model_id=data["model_id"],
         name=data["name"],
@@ -274,4 +306,5 @@ def read_passport_fits(path: Path) -> PassportFits:
         weighting=data["weighting"],
         layout=_flat(BinLayout, data["layout"]),
         sections={quantity: _section_of(section) for quantity, section in data["sections"].items()},
+        conditions=data["conditions"],
     )

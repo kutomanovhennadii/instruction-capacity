@@ -10,7 +10,6 @@ from iec.infrastructure.exceptions import ConfigError, ContractViolationError
 from iec.passport.laws.forms.form_registry import LAW_FORM_UNKNOWN
 from iec.passport.laws.forms.hyperbolic_forms import (
     AsymptoticHyperbolicForm,
-    SlantedHyperbolicForm,
     TwoSlopeHyperbolicForm,
 )
 from iec.passport.laws.forms.law_assignment import (
@@ -45,8 +44,15 @@ def _write(tmp_path: Path, text: str) -> Path:
 
 def test_the_shipped_assignment_gives_the_forms_of_the_passport() -> None:
     assignment = build_law_assignment(load_law_assignment_config(SHIPPED))
-    assert [form.name for form in assignment.forms_of("P_sync", "density")] == HYPERBOLA_FIRST
-    assert assignment.form_of("P_sync", "density") == SlantedHyperbolicForm()
+    assert [form.name for form in assignment.forms_of("P_sync", "rules_slices")] == [
+        "shared_line_hyperbolic",
+        "binary_exponential",
+    ]
+    assert [form.name for form in assignment.forms_of("P_sync", "rules_plateau")] == [
+        "linear",
+        "slanted_hyperbolic",
+        "binary_exponential",
+    ]
     assert assignment.form_of("P_sync", "grid_slices") == AsymptoticHyperbolicForm()
     assert assignment.form_of("H", "grid_slices").name == "binary_exponential"
     assert [form.name for form in assignment.forms_of("H", "density")] == TWO_SLOPE_FIRST

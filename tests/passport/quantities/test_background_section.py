@@ -326,3 +326,14 @@ def test_the_capacities_of_f_do_not_depend_on_the_spread() -> None:
     assert section["capacities"] == plain["capacities"]
     assert all("sigma2" not in row and "threshold" not in row for row in section["capacities"])
     assert "capacity_level" not in section
+
+
+def test_the_rows_of_f_carry_the_bounds_and_the_number_of_requests() -> None:
+    built, fit, _ = _known_fit()
+    section = background_laws(built, fit, ASSIGNMENT)
+    # The densities of the points are powers of two, and a bin of the density holds its lower bound.
+    row = next(row for row in section["bins"]["P"] if row["name"] == "p_bin_8")
+    assert (row["lower"], row["center"], row["upper"]) == (0.5, 0.5, 1.0)
+    assert row["points"] > 0
+    q_row = section["bins"]["q"][0]
+    assert (q_row["lower"], q_row["upper"]) == (0.0, 0.1)

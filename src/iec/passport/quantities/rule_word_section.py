@@ -5,7 +5,9 @@ A trial is a rule word standing on its place, a success - the right replacement.
 the candidates of the slices over ``x = log₂ s`` with an own level ``μ_v`` at ``s → 0``
 (``laws.grid_slices``); the levels of the slices lie on the law of the levels over
 ``u = log₂(v/20)``. The weights of these two fits are ``1/(σᵢ² + τ²)`` of the own variances, without
-the mutual dependence: with the full covariance the curve of a slice runs away from its cells. The
+the mutual dependence: with the full covariance the curve of a slice runs away from its cells. A slice
+is determined by the rule of the grid of P_sync, and the law of the levels goes through the determined
+ones only. The
 other laws go with the weights ``1/(σᵢ² + τ²)`` of the own variances of their bins: the number of
 rules over ``log₂ m``, the density over ``log₂(p/2⁻¹⁰)`` and the rule number over ``log₂ r``. The
 form of every law is chosen by the data among the candidates of the assignment of forms
@@ -39,7 +41,7 @@ from scipy.optimize import brentq
 
 from iec.passport.fitting.chain.fit_paths import METHOD_NONE
 from iec.passport.fitting.load_spread import request_loads
-from iec.passport.fitting.variable_fit import VariableFit
+from iec.passport.fitting.variable_fit import VariableFit, VariableFitter
 from iec.passport.laws.block_choice import (
     MIN_POINTS,
     REASON_FEW_POINTS,
@@ -53,7 +55,14 @@ from iec.passport.laws.block_choice import (
 from iec.passport.laws.forms.law_assignment import LawAssignment
 from iec.passport.laws.forms.law_form import LawForm
 from iec.passport.laws.gls_tools import STATUS_MEASURED
-from iec.passport.laws.grid_slices import SliceLaw, choose_slice_form, slice_entry, slice_value
+from iec.passport.laws.grid_slices import (
+    MIN_LEVEL_SHARE,
+    SLICE_UNSEEN,
+    SliceLaw,
+    choose_slice_form,
+    slice_entry,
+    slice_value,
+)
 from iec.passport.laws.law_rows import (
     HALF,
     LEVEL,
@@ -70,6 +79,7 @@ from iec.passport.quantities.steps.bins_walk import STATUS_BELOW_ONE_RULE, STATU
 from iec.passport.quantities.steps.cell_rows import cell_rows
 from iec.passport.quantities.steps.median_check import axis_bins, checked_fit, requests_of
 from iec.passport.quantities.steps.section_fit import SectionFit, light_design
+from iec.passport.quantities.steps.spread_bounds import with_spread_bounds
 from iec.passport.trials.design.folded_design import AxisBin, GridCell, VariableDesign, build_design
 from iec.passport.trials.layout.bin_layout import REFERENCE_TOTAL_WORDS, BinLayout
 from iec.passport.trials.place_trials import PointTrials
@@ -95,29 +105,51 @@ _SYMBOLS = {
 }
 
 
+#: The fewest measured cells of a slice whose level the law of the levels reads.
+_MIN_CELLS_PER_SLICE = 2
+#: The reason of a slice with fewer cells.
+_FEW_CELLS = "fewer than two cells"
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class _GridLaw:
     """The slices of the grid of H: the law of the slices and the levels the law of the levels reads.
 
-    ``cells`` - the measured cells; ``cell_index`` - their columns in the fit; ``slices`` - the
-    length bins in order; ``law`` - the law of the slices; ``level_variances`` - the own variances of
-    the levels; ``slice_u`` - the centres of the slices in ``log₂(v/20)``.
+    ``cells`` - the cells of the law; ``cell_index`` - their columns in the fit; ``fitted`` - the length bins of the
+    law by slot; ``slices`` - the determined length bins in order; ``law`` - the law of the slices; ``levels`` and
+    ``level_variances`` - the levels of the determined slices and their own variances; ``slice_u`` - their centres in
+    ``log₂(v/20)``; ``plateau_weights`` - the largest share of the level of a slice in the derivative of its cells;
+    ``members`` - the measured cells of every length bin; ``centres`` - the centre of every length bin; ``lost`` - the
+    reason of every length bin that is not determined.
     """
 
     cells: list[GridCell]
     cell_index: list[int]
+    fitted: list[int]
     slices: list[int]
     law: SliceLaw
+    levels: np.ndarray
     level_variances: np.ndarray
     slice_u: list[float]
+    plateau_weights: list[float]
+    members: Mapping[int, list[GridCell]]
+    centres: Mapping[int, float]
+    lost: Mapping[int, str]
 
     def level_rows(self, size: int) -> np.ndarray:
-        """Return the derivative of the levels by all the coefficients of the fit."""
-        return self.law.rows(self.cell_index, size)[self.law.width :]
+        """Return the derivative of the levels of the determined slices by all the coefficients of the fit."""
+        rows = self.law.rows(self.cell_index, size)[self.law.width :]
+        return rows[[self.fitted.index(v) for v in self.slices]]
 
     def shared_rows(self, size: int) -> np.ndarray:
         """Return the derivative of the shared parameters by all the coefficients of the fit."""
         return self.law.rows(self.cell_index, size)[: self.law.width]
+
+    def level_at(self, v_bin: int, plateau: BlockLaw) -> float:
+        """Return the level of a length bin: its own when determined, the law of the levels at its centre otherwise."""
+        if v_bin in self.slices:
+            return float(self.levels[self.slices.index(v_bin)])
+        return float(plateau.value(self.centres[v_bin])[0])
 
 
 def _axis_items(design: VariableDesign, fit: VariableFit, letter: str) -> list[AxisBin]:
@@ -282,6 +314,13 @@ def capacity_by_bins(
     }
 
 
+def _slice_centre(design: VariableDesign, members: Sequence[GridCell]) -> float:
+    """Return the centre of a slice in ``log₂(v/20)``: the mean of its cells with the weights of their trials."""
+    weight = np.array([cell.trials for cell in members], dtype=float)
+    values = [design.abscissae[cell.name]["u"] for cell in members]
+    return float((weight * values).sum() / weight.sum())
+
+
 def _grid_law(
     design: VariableDesign,
     names: list[str],
@@ -292,7 +331,10 @@ def _grid_law(
     """Fit the slices of the grid by the form chosen among the candidates (``laws.grid_slices``).
 
     The weights are ``1/(σᵢ² + τ²)`` of the own variances of the cells, without their mutual
-    dependence. The errors are still carried by the full covariance, through the sensitivity.
+    dependence. The errors are still carried by the full covariance, through the sensitivity. A slice is determined
+    by the rule of the grid of P_sync (``plateau_grid.fit_grid_law``): at least two measured cells, and the share of its
+    level in the derivative of one of them not below ``MIN_LEVEL_SHARE``. The share is known after a fit, so the slices are
+    chosen twice.
 
     Args:
         design: The folded matrix: the cells of the grid and their centres.
@@ -304,38 +346,63 @@ def _grid_law(
     Returns:
         The slices, or the reason of a grid whose slices no form describes.
     """
-    cells = [cell for cell in design.cells if cell.name in names]
-    cell_index = [names.index(cell.name) for cell in cells]
-    x_cells = np.array([math.log2(design.abscissae[cell.name]["x"]) for cell in cells])
-    slices = sorted({cell.v_bin for cell in cells})
-    rows = np.array(
-        [[x, float(slices.index(cell.v_bin))] for x, cell in zip(x_cells, cells, strict=True)]
-    )
-    cell_covariance = covariance[np.ix_(cell_index, cell_index)]
-    law = choose_slice_form(
-        forms, rows, theta_vector[cell_index], np.diag(cell_covariance), len(slices)
-    )
-    if isinstance(law, str):
-        return law
-    operator = law.fit.sensitivity[law.width :]
-    level_variances = np.diag(operator @ cell_covariance @ operator.T)
-    slice_u = []
-    for v in slices:
-        members = [cell for cell in cells if cell.v_bin == v]
-        weight = np.array([cell.trials for cell in members], dtype=float)
-        slice_u.append(
-            float(
-                (weight * [design.abscissae[cell.name]["u"] for cell in members]).sum()
-                / weight.sum()
-            )
+    members: dict[int, list[GridCell]] = {}
+    for cell in design.cells:
+        if cell.name in names:
+            members.setdefault(cell.v_bin, []).append(cell)
+    volumes = sorted(members)
+    centres = {v: _slice_centre(design, members[v]) for v in volumes}
+    lost: dict[int, str] = {v: _FEW_CELLS for v in volumes if len(members[v]) < _MIN_CELLS_PER_SLICE}
+    fitted: list[int] = []
+    cells: list[GridCell] = []
+    cell_index: list[int] = []
+    weights: dict[int, float] = {}
+    law: SliceLaw | str = REASON_FEW_POINTS
+    cell_covariance = np.zeros((0, 0))
+    for _ in range(2):
+        fitted = [v for v in volumes if v not in lost]
+        if len(fitted) < MIN_POINTS:
+            return REASON_FEW_POINTS
+        cells = [cell for v in fitted for cell in members[v]]
+        cell_index = [names.index(cell.name) for cell in cells]
+        rows = np.array(
+            [
+                [math.log2(design.abscissae[cell.name]["x"]), float(fitted.index(cell.v_bin))]
+                for cell in cells
+            ]
         )
+        cell_covariance = covariance[np.ix_(cell_index, cell_index)]
+        law = choose_slice_form(
+            forms, rows, theta_vector[cell_index], np.diag(cell_covariance), len(fitted)
+        )
+        if isinstance(law, str):
+            return law
+        shares = law.level_shares(rows)
+        weights = {v: float(shares[rows[:, 1] == slot].max()) for slot, v in enumerate(fitted)}
+        unseen = {v: SLICE_UNSEEN for v in fitted if weights[v] < MIN_LEVEL_SHARE}
+        if not unseen:
+            break
+        lost.update(unseen)
+    assert isinstance(law, SliceLaw)
+    determined = [v for v in fitted if v not in lost]
+    if len(determined) < MIN_POINTS:
+        return REASON_FEW_POINTS
+    slots = [fitted.index(v) for v in determined]
+    operator = law.fit.sensitivity[law.width :]
+    level_covariance = operator @ cell_covariance @ operator.T
     return _GridLaw(
         cells=cells,
         cell_index=cell_index,
-        slices=slices,
+        fitted=fitted,
+        slices=determined,
         law=law,
-        level_variances=level_variances,
-        slice_u=slice_u,
+        levels=law.levels[slots],
+        level_variances=np.diag(level_covariance)[slots],
+        slice_u=[centres[v] for v in determined],
+        plateau_weights=[weights[v] for v in determined],
+        members=members,
+        centres=centres,
+        lost=lost,
     )
 
 
@@ -358,7 +425,7 @@ def _plateau_law(grid: _GridLaw, size: int, forms: Sequence[LawForm]) -> BlockLa
         return REASON_FEW_POINTS
     x = np.array(grid.slice_u)
     choice = choose_scattered_law(
-        forms, x, grid.law.levels, np.maximum(grid.level_variances, 1e-24)
+        forms, x, grid.levels, np.maximum(grid.level_variances, 1e-24)
     )
     if isinstance(choice, str):
         return choice
@@ -544,25 +611,37 @@ def _capacities(
 
 
 def _slice_rows(grid: _GridLaw, plateau: BlockLaw) -> list[dict[str, Any]]:
-    """Return the slices of the grid: their level with its half-width and the law of the levels.
+    """Return the slices of the grid in the order of the text length: the determined ones with their level and the law, the
+    others with the reason.
 
     Args:
         grid: The slices of the grid.
         plateau: The law of the levels.
     """
-    return [
-        {
+    rows: list[dict[str, Any]] = []
+    for v in sorted(grid.members):
+        cells = grid.members[v]
+        row: dict[str, Any] = {
             "v_bin": v,
-            "words": next(
-                [cell.lower_words, cell.upper_words] for cell in grid.cells if cell.v_bin == v
-            ),
-            "u": grid.slice_u[slot],
-            "mu_v": float(grid.law.levels[slot]),
-            "half": HALF * math.sqrt(max(float(grid.level_variances[slot]), 0.0)),
-            "law": float(plateau.value(grid.slice_u[slot])[0]),
+            "words": [cells[0].lower_words, cells[0].upper_words],
+            "u": grid.centres[v],
+            "cells": len(cells),
         }
-        for slot, v in enumerate(grid.slices)
-    ]
+        if v not in grid.slices:
+            rows.append({**row, "determined": False, "reason": grid.lost.get(v, SLICE_UNSEEN)})
+            continue
+        slot = grid.slices.index(v)
+        rows.append(
+            {
+                **row,
+                "determined": True,
+                "plateau_weight": grid.plateau_weights[slot],
+                "mu_v": float(grid.levels[slot]),
+                "half": HALF * math.sqrt(max(float(grid.level_variances[slot]), 0.0)),
+                "law": float(plateau.value(grid.centres[v])[0]),
+            }
+        )
+    return rows
 
 
 def _rule_outcome(point: PointTrials) -> tuple[float, float]:
@@ -571,7 +650,11 @@ def _rule_outcome(point: PointTrials) -> tuple[float, float]:
 
 
 def rule_word_fit(
-    points: Sequence[PointTrials], layout: BinLayout, weights: Mapping[str, float]
+    points: Sequence[PointTrials],
+    layout: BinLayout,
+    weights: Mapping[str, float],
+    *,
+    fitter: VariableFitter | None = None,
 ) -> SectionFit:
     """Fit H over the trials of the answered points: the first stage of its section.
 
@@ -579,6 +662,7 @@ def rule_word_fit(
         points: The trials of the points.
         layout: The bin layout of the passport.
         weights: The request weights by the cube ``V × P × M``.
+        fitter: The chain of fits; ``None`` - the default chain of the passport.
     """
     design = build_design(points, "H", layout, weights)
     run_weight = np.array([weights[key] for key in design.point_keys], dtype=float)
@@ -588,6 +672,7 @@ def rule_word_fit(
         request_loads(points, layout),
         requests_of(points, layout, _rule_outcome),
         axis_bins(design, ("P", "M")),
+        fitter=fitter,
     )
     return SectionFit(light_design(design), fit, float(max(point.D * point.n for point in points)))
 
@@ -596,9 +681,9 @@ def rule_word_from_fit(
     section: SectionFit, layout: BinLayout, assignment: LawAssignment
 ) -> dict[str, Any]:
     """Compute the section of H over its first stage: the laws, the level, the capacities."""
-    del layout
     assert isinstance(section.design, VariableDesign) and section.support is not None
-    return rule_word_laws(section.design, section.fit, section.support, assignment)
+    laws = rule_word_laws(section.design, section.fit, section.support, assignment)
+    return with_spread_bounds(laws, layout)
 
 
 def rule_word_section(
@@ -759,7 +844,7 @@ def rule_word_laws(
                     joint,
                     lambda cell, point: float(
                         grid.law.curve(
-                            float(grid.law.levels[grid.slices.index(cell.v_bin)]),
+                            grid.level_at(cell.v_bin, plateau),
                             np.array([math.log2(point["x"])]),
                         )[0]
                     ),

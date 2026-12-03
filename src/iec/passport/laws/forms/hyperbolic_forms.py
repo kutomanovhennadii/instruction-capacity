@@ -19,6 +19,7 @@ written. The two slanted forms have the limit ``μ`` at ``x → −∞`` for a f
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import ClassVar
 
 import numpy as np
 
@@ -256,7 +257,7 @@ class AsymptoticHyperbolicForm:
 
     name = "asymptotic_hyperbolic"
     parameters = ("kappa", "lambda", "omega", "mu")
-    held_candidates = ()
+    held_candidates: ClassVar[tuple[int, ...]] = ()
 
     def value(self, params: np.ndarray, x: np.ndarray) -> np.ndarray:
         """Return the smooth minimum of the line ``κx + λ`` and the level ``μ``."""
@@ -299,6 +300,30 @@ class AsymptoticHyperbolicForm:
     def starts(self, x: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, ...]:
         """Return one start: ``κ = −2``, ``λ = 0``, ``ω = 1``, the level at the largest value."""
         return (np.array([-2.0, 0.0, 1.0, float(values.max())]),)
+
+
+@dataclass(frozen=True, slots=True)
+class SharedLineHyperbolicForm(AsymptoticHyperbolicForm):
+    """The two-asymptote hyperbola of the slices of the number of rules: ten starts, the width may stop on its bound.
+
+    The slices share the falling line at high density, and every slice owns its plateau, so the corner of a slice is set by its
+    plateau. The fit starts from slopes −1, −2, −3, −4, −6 and widths 0.5 and 2, with the line through the cells of the highest
+    density and the plateau at the top cell.
+    """
+
+    name = "shared_line_hyperbolic"
+    held_candidates: ClassVar[tuple[int, ...]] = (2,)
+
+    def starts(self, x: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, ...]:
+        """Return the ten starts."""
+        top = x >= 0.75 * float(x.max())
+        level = float(values.max())
+        found: list[np.ndarray] = []
+        for kappa in (-1.0, -2.0, -3.0, -4.0, -6.0):
+            intercept = float(np.median(values[top] - kappa * x[top]))
+            for omega in (0.5, 2.0):
+                found.append(np.array([kappa, intercept, omega, level]))
+        return tuple(found)
 
 
 def _top(x: np.ndarray) -> float:

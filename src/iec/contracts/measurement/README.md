@@ -9,7 +9,7 @@ The conditions of a point, its published record, the outcome of executing it and
 | `point_conditions.py` | `PointConditions`: the six numbers that determine the task of a point; `v = D * n`, `identity` |
 | `point_record.py` | `PointRecord` and `PointStatus` (`ok`, `na`, `api_error`); `PROTOCOL_VERSION`, the version of the measurement protocol; `POINT_RECORD_FORMAT_VERSION` |
 | `point_outcome.py` | `PointOutcome`: the record plus everything built on the way; only the record is published |
-| `measurement_description.py` | `MeasurementDescription`: model, protocol version, vocabulary, tariff, file hashes; `MEASUREMENT_DESCRIPTION_FORMAT_VERSION` |
+| `measurement_description.py` | `MeasurementDescription`: model, protocol version, vocabulary, tariff, days of the purchase (`PurchasePeriod`), file hashes; `MEASUREMENT_DESCRIPTION_FORMAT_VERSION` |
 
 ## Boundaries
 

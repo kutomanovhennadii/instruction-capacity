@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.2.6
+
+**Synchronization.** The model of `P_sync` no longer adds the law of the density and the law of the number of rules: the two
+loads act together, and the passport gives one grid "number of rules × density". A slice is a bin of the number of rules, its cells
+stand over the density, and the form of the slices is chosen between a two-asymptote hyperbola with an own plateau of every slice and a
+falling line shared by the slices, and the binary exponential. The law of the number of rules goes through the plateaus of the slices.
+The level is the sum of the plateau of the length grid and the plateau of one rule, and the instruction capacity is the number of
+rules at which the fall of that law reaches the level; a root past 2⁴⁰ rules is written as more than 10¹². `P_sync` is fitted with one
+variance of the request shift for every model, so that the numbers of the models are comparable; the check against the median
+request is not applied to it. The standard stress test is computed from the new model: the price of the rules is the fall of the law of
+the number of rules, the price of the density the rest of the fall.
+
+**H.** A length slice of the grid is determined by the rule of `P_sync`: at least two cells, and the level of the slice seen in one of them. The law
+of the levels goes through the determined slices, the others are named with their reason. The fits of `H` and `F` are unchanged.
+
+**Document.** The passport opens with how it was made - the model, the days of the purchase and of the build, the points, the tokens, the cost,
+the trials, the licence - and with one table of the main capacities, each with its error, before the standard stress test; the zero point, the
+level and the capacities with their intervals and by the bins stand in the part for a specialist. The stress test is two tables. The formulas are written
+as mathematics, each on a line of its own with a legend and a table of its parameters. The bins are in the text: every axis and every grid has its table
+of the bounds of the bins, the requests, the value after the correction and the law; the groups of the variance of the request shift have their bounds. The
+figures are drawn after the shift correction only, the plateaus of the grids with them; `P_sync` has the figure of the slices of the grid "number of rules ×
+density" and of the law of the number of rules. The PDF has its own template.
+
+**Passport data.** `format_version` 4: the section `P_sync` has the laws `rules_grid` and `rules_plateau`, the shifts `delta_VS` and `delta_M`, the
+bins `rules_grid` and `rules_slices` and the `reference_cell`; the bins of the axes have `lower`, `upper` and `points` (the requests in the bin), the cells `s_words`
+or `rules` and `density`; the groups of the variance have `bounds`; the slices of `H` have `determined`. A capacity may have the status `beyond_range`. The passport has
+`conditions` and `built`; `verify` does not compare the facts of the build. The description of a measurement may have `purchased`, the days of the purchase.
+The saved fit has `format_version` 2.
+
+**Passports.** The seven published passports are rebuilt, and the descriptions of the published measurements have the days of the purchase. The numbers of `P_sync`
+change for every model; the fits of `H` and `F` are those of 0.2.5, and the law of the levels of `H` changes for the models with undetermined slices.
+
 ## 0.2.5
 
 **Alignment.** The anchors - pairs of an answer line and a text line taken for one and the same line - are found by the

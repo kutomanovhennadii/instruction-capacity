@@ -16,6 +16,7 @@ from iec.contracts.measurement import (
     PointOutcome,
     PointRecord,
     PointStatus,
+    PurchasePeriod,
     has_no_words,
     is_empty_answer,
 )
@@ -33,6 +34,7 @@ __all__ = [
     "PointRecord",
     "PointStatus",
     "Prompt",
+    "PurchasePeriod",
     "RawOutput",
     "Reference",
     "Rule",

@@ -42,11 +42,15 @@ The mean share of errors over the text is taken over all its words for the reque
 
 The influence of a load is set by its price in the logit of the probability of the correct outcome of the last word.
 The total change is shared among the loads by the Aumann–Shapley value of one word, and the result is written per 100
-errors of the kind.
+errors of the kind. For the replacements and the background the prices add up. For the synchronization the number of rules
+and the density act together, on the grid of their cells: the price of the rules is the fall of the law of the number of
+rules at the vanishing density, the same law that gives the instruction capacity, and the price of the density the rest of
+the fall.
 
 The price of a load is the fall of the logit from the zero point that its law gives. For the length of the text the
-zero point is 20 words and the start of the answer; for the density, the value of its law at $p \to 0$, or at
-$p = 2^{-10}$ when the law has no horizontal asymptote (for the background errors, the top of the law of the density);
+zero point is 20 words and the start of the answer; for the density, the vanishing density for the synchronization, the value
+of its law at $p = 2^{-10}$ for the replacements when the law has no horizontal asymptote, and the top of the law of the density
+for the background errors;
 for the rules, one rule in the first place of the list. A word belongs to any rule with the same chance, so the price of
 the rules is the mean over all the places of the list.
 
@@ -71,26 +75,28 @@ Without a point the status gives the reason:
 - `beyond_range` — the error does not reach 50% up to $2^{20}$ rules;
 - `no_laws` — one of the three quantities has no laws.
 
-Example: GPT-4o mini, passport 0.2.5 (`artefacts/pilot_gpt4o_mini_v55`). The point of 50% lies at $T = 1187 \pm 53$
-words and $m = 23.7 \pm 1.1$ rules. Per 100 combined errors there are $90.4 \pm 1.8$ lost places and $9.6 \pm 1.8$
-wrong replacements, and over the same 100 errors $1.3 \pm 0.2$ false replacements of background words.
+Example: GPT-4o mini, passport 0.2.6 (`artefacts/pilot_gpt4o_mini_v55`). The point of 50% lies at $T = 1078 \pm 44$
+words and $m = 21.6 \pm 0.9$ rules. Per 100 combined errors there are $92.8 \pm 1.3$ lost places and $7.2 \pm 1.3$
+wrong replacements, and over the same 100 errors $1.0 \pm 0.2$ false replacements of background words.
 
-- Synchronization: the mean share of errors over the text is $12.7 \pm 0.5$%; the influence of length, density and
-  rules is $65.3 \pm 2.7$, $34.0 \pm 2.6$ and $0.8 \pm 0.8$ per 100 errors.
-- Replacements: $3.8 \pm 0.6$%; the influence of the three loads in the same order is $83.0 \pm 3.1$, $3.5 \pm 3.3$ and
-  $13.5 \pm 2.0$.
-- Background: $0.9 \pm 0.1$%; the influence is $57.0 \pm 2.5$, $16.3 \pm 1.7$ and $26.7 \pm 2.6$.
+| | Synchronization | Replacements | Background |
+|---|---|---|---|
+| Share of 100 errors at the point | 92.8 ± 1.3 | 7.2 ± 1.3 | 1.0 ± 0.2 |
+| Errors over the text, % | 13.3 ± 0.4 | 2.9 ± 0.5 | 0.7 ± 0.1 |
+| Influence of length | 66.3 ± 1.9 | 83.3 ± 3.2 | 57.0 ± 2.5 |
+| Influence of density | 24.7 ± 1.9 | 3.5 ± 3.4 | 16.6 ± 1.7 |
+| Influence of the number of rules | 8.9 ± 1.8 | 13.1 ± 2.0 | 26.4 ± 2.5 |
 
-The combined error over the text is $15.7 \pm 0.5$%.
+The combined error over the text is $15.5 \pm 0.5$%.
 
 ## Reading the test
 
 The usual case is a point of 50% inside the measured area. The structure of the error there shows which mechanism of
-degradation chiefly limits the task: for GPT-4o mini about 90 of 100 combined errors come from a lost place and only
-about ten from wrong replacements.
+degradation chiefly limits the task: for GPT-4o mini about 93 of 100 combined errors come from a lost place and only
+about seven from wrong replacements.
 
 A negative influence of a load is not by itself a fault of the calculation: for some models the quality grows with a
-load. For example, for Gemini 3.5 Flash Lite the synchronization improves with the length of the text.
+load. For example, for Gemini 3.5 Flash Lite the synchronization improves with the number of rules.
 
 The choice of the combined error as the criterion matters. A point of 50% set by the errors of replacement alone could
 be misleading: the execution of the rules is counted only on the words that kept their place. Under a heavy load the

@@ -8,10 +8,13 @@ import pytest
 
 from iec.contracts import GenParams, MeasurementDescription, ModelConfig
 from iec.passport.laws.forms.law_assignment import build_law_assignment, load_law_assignment_config
+from iec.passport import verify
 from iec.passport.measurement_files import (
+    BUILT_KEY,
     MEASUREMENT_FILENAME,
     POINTS_FILENAME,
     sha256_of,
+    write_passport_data,
 )
 from iec.passport.verify import (
     ABSOLUTE_FLOOR,
@@ -176,3 +179,15 @@ def test_a_measurement_without_a_passport_fails_the_passport_check(tmp_path: Pat
 def test_special_floats_agree_only_with_themselves(value: float) -> None:
     assert compare_passports({"a": value}, {"a": value}) == []
     assert compare_passports({"a": value}, {"a": 1.0}) != []
+
+
+def test_the_facts_of_the_build_are_not_a_part_of_the_comparison(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / POINTS_FILENAME).write_bytes(b"points")
+    published = {"model": {"experiment_id": "m"}, "points": 3, BUILT_KEY: {"day": "2026-12-03", "version": "0.2.6"}}
+    write_passport_data(published, tmp_path)
+    monkeypatch.setattr(verify, "measurement_trials", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        verify, "build_passport_data", lambda *args, **kwargs: {"model": {"experiment_id": "m"}, "points": 3}
+    )
+    check = verify._check_passport(tmp_path, _description({}), [], ASSIGNMENT, None)
+    assert check.passed, check.details

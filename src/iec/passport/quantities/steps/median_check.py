@@ -12,7 +12,8 @@ cells with the weight of the number of the requests of the reference bin. Its er
 ``BOOTSTRAP_ROUNDS`` resamplings of the requests with the seed ``BOOTSTRAP_SEED``. A bin and its
 comparison on the two sides of the reference bin, the comparison beyond ``HALF`` standard errors,
 mean that the variance by the load turned the law against the data, and the quantity is fitted with
-one variance, the regular fallback of the fit.
+one variance, the regular fallback of the fit. A caller may hand both fits a ready chain of fits
+(``fitter``): one that fits the same quantity again on grown data may start it from its previous fit.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ import numpy as np
 from iec.passport.fitting.chain.fit_notes import SPREAD_AGAINST_DATA, FitNote
 from iec.passport.fitting.chain.fit_paths import METHOD_GLMM_HETEROGENEOUS
 from iec.passport.fitting.load_spread import RequestLoad, request_load
-from iec.passport.fitting.variable_fit import VariableFit, fit_variable
+from iec.passport.fitting.variable_fit import VariableFit, VariableFitter
 from iec.passport.laws.law_rows import HALF
 from iec.passport.trials.design.folded_design import VariableDesign
 from iec.passport.trials.layout.bin_layout import BinLayout
@@ -155,6 +156,8 @@ def checked_fit(
     loads: Mapping[str, RequestLoad],
     requests: Sequence[Request],
     axes: Mapping[str, AxisBins],
+    *,
+    fitter: VariableFitter | None = None,
 ) -> VariableFit:
     """Fit a quantity with the variance by the load; a law turned against the data - with one variance.
 
@@ -164,17 +167,19 @@ def checked_fit(
         loads: The loads of the requests by their keys.
         requests: The requests with their trials and failures of the quantity.
         axes: The bins of the axes checked by their letters.
+        fitter: The chain of fits of both fits; ``None`` - the default chain.
 
     Returns:
         The fit; a fit with one variance carries the note ``SPREAD_AGAINST_DATA`` naming the bins.
     """
-    fit = fit_variable(design, run_weight, loads)
+    chain = fitter if fitter is not None else VariableFitter()
+    fit = chain.fit(design, run_weight, loads)
     if fit.method != METHOD_GLMM_HETEROGENEOUS:
         return fit
     flipped = spread_against_data(requests, axes, dict(zip(fit.names, fit.theta, strict=True)))
     if not flipped:
         return fit
-    common = fit_variable(design, run_weight, None)
+    common = chain.fit(design, run_weight, None)
     note = FitNote(
         SPREAD_AGAINST_DATA,
         "the variance by the load turns bins against the median request: " + "; ".join(flipped),

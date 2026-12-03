@@ -23,6 +23,7 @@ NAMES = {
     "slanted_hyperbolic",
     "two_slope_hyperbolic",
     "asymptotic_hyperbolic",
+    "shared_line_hyperbolic",
     "exponential",
     "binary_exponential",
     "saturation",
@@ -31,7 +32,7 @@ NAMES = {
 }
 
 
-def test_the_registry_holds_the_thirteen_forms_of_the_collection() -> None:
+def test_the_registry_holds_the_fourteen_forms_of_the_collection() -> None:
     assert set(LAW_FORMS) == NAMES
 
 

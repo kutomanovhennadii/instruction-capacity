@@ -4,6 +4,7 @@ from iec.contracts.measurement.empty_answer import has_no_words, is_empty_answer
 from iec.contracts.measurement.measurement_description import (
     MEASUREMENT_DESCRIPTION_FORMAT_VERSION,
     MeasurementDescription,
+    PurchasePeriod,
 )
 from iec.contracts.measurement.point_conditions import PointConditions
 from iec.contracts.measurement.point_outcome import PointOutcome
@@ -23,6 +24,7 @@ __all__ = [
     "PointOutcome",
     "PointRecord",
     "PointStatus",
+    "PurchasePeriod",
     "has_no_words",
     "is_empty_answer",
 ]

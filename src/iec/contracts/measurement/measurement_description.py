@@ -1,4 +1,4 @@
-"""Description of a published measurement: model, protocol, vocabulary, tariff, files.
+"""Description of a published measurement: model, protocol, vocabulary, tariff, days of the purchase, files.
 
 ``measurement.json`` carries ``format_version`` - the version of the format of the description
 (specification §5: every data format has a version). A description without the field is of
@@ -8,6 +8,7 @@ version 1, the format of the first published measurements.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from iec.contracts.format_version import check_format_version
@@ -22,11 +23,36 @@ MEASUREMENT_DESCRIPTION_INVALID = "MEASUREMENT_DESCRIPTION_INVALID"
 
 
 @dataclass(frozen=True, slots=True)
+class PurchasePeriod:
+    """The first and the last day on which the points of a measurement were purchased: ISO dates, UTC."""
+
+    first: str
+    last: str
+
+    def as_dict(self) -> dict[str, str]:
+        """Return the period as one JSON object."""
+        return {"first": self.first, "last": self.last}
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> PurchasePeriod:
+        """Read a period; both days are ISO dates in their order.
+
+        Raises:
+            ValueError: A day is not an ISO date, or the last day comes before the first.
+        """
+        first, last = date.fromisoformat(str(raw["first"])), date.fromisoformat(str(raw["last"]))
+        if last < first:
+            raise ValueError(f"the last day {last} comes before the first day {first}")
+        return cls(first.isoformat(), last.isoformat())
+
+
+@dataclass(frozen=True, slots=True)
 class MeasurementDescription:
     """Facts shared by all points of one published measurement.
 
     ``files`` maps a file name of the measurement directory to its SHA-256 hex digest.
-    ``tariff`` is ``None`` when the money of the measurement is not computed.
+    ``tariff`` is ``None`` when the money of the measurement is not computed, ``purchased`` when
+    the days of the purchase are not recorded.
     """
 
     model: ModelConfig
@@ -35,6 +61,7 @@ class MeasurementDescription:
     vocab_hash: str
     tariff: Tariff | None = None
     files: dict[str, str] = field(default_factory=dict)
+    purchased: PurchasePeriod | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """Return the description as one JSON object of the current format."""
@@ -45,6 +72,7 @@ class MeasurementDescription:
             "vocab_id": self.vocab_id,
             "vocab_hash": self.vocab_hash,
             "tariff": None if self.tariff is None else self.tariff.as_dict(),
+            "purchased": None if self.purchased is None else self.purchased.as_dict(),
             "files": dict(sorted(self.files.items())),
         }
 
@@ -67,6 +95,7 @@ class MeasurementDescription:
         )
         try:
             tariff = raw.get("tariff")
+            purchased = raw.get("purchased")
             return cls(
                 model=ModelConfig.from_dict(raw["model"]),
                 protocol_version=str(raw["protocol_version"]),
@@ -81,6 +110,7 @@ class MeasurementDescription:
                 files={
                     str(name): str(digest) for name, digest in (raw.get("files") or {}).items()
                 },
+                purchased=None if purchased is None else PurchasePeriod.from_dict(purchased),
             )
         except (AttributeError, KeyError, ValueError, TypeError) as cause:
             raise ContractViolationError.from_cause(
