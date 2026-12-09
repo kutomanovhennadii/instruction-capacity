@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.7
+
+**Measurements.** Two measurements are published: `pilot_gpt5_4_nano_v51` of `gpt-5.4-nano-2026-03-17` with the vocabulary
+`v1_intersection` (5,633 answered points), its points in five numbered parts, and `pilot_ernie_5_5_flash_preview_v70` of
+`baidu/ernie-5.5-flash-preview:free` with the vocabulary `v1_ernie` (4,113 answered points), its points in six numbered parts.
+Two passports are published in `passports/` without their points: `pilot_nemotron3_5_super_vl_v61` of
+`nvidia/nemotron-3.5-super-vl:free` (6,066 answered points) and `pilot_nemotron3_5_lightning_reasoning_v74` of
+`nvidia/nemotron-3.5-lightning-30b-a3b` (2,800 answered points), both with the vocabulary `v1_nemotron`: their answers came from
+endpoints that NVIDIA serves, the free endpoint on OpenRouter and its API catalog, whose NVIDIA API Trial Terms of Service do not
+allow the generated content to be distributed. The model of `pilot_nemotron3_5_lightning_reasoning_v74` answered with its
+reasoning on and at most 18,000 tokens of reasoning a request. The four passports are computed by the code of 0.2.6, which this
+release does not change.
+
+**Vocabularies.** The vocabulary `v1_ernie`, single tokens of the tokenizer of `baidu/ERNIE-5.5-Flash-Preview` (2,335 words),
+is published with its build config and its reference.
+
 ## 0.2.6
 
 **Synchronization.** The model of `P_sync` no longer adds the law of the density and the law of the number of rules: the two

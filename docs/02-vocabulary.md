@@ -102,6 +102,7 @@ selection, not the words.
 | `v1_nemotron` | the files of three Nemotron models (`hfjson`) | 2 135 |
 | `v1_gemma4` | the files of two Gemma 4 models (`hfjson`) and the count of `gemini-3.1-flash-lite` (`gemini_count`) | 2 776 |
 | `v1_gemini35fl` | the count of `gemini-3.5-flash-lite` (`gemini_count`) | 2 776 |
+| `v1_ernie` | the file of `baidu/ERNIE-5.5-Flash-Preview` (`hfjson`) | 2 335 |
 
 `v1_gemma4` and `v1_gemini35fl` hold the same words and have the same hash. The words and the
 reference of a vocabulary are in `assets/vocab/`, its build config is in `config/vocab/`.

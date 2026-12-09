@@ -16,7 +16,7 @@ test, the size of a task of typical proportions at which the last word fails in 
 and what its errors consist of — form the **passport** of the model under measurement, together
 with the way the spread of difficulty between requests depends on the load.
 
-This repository is the public part of the instrument, version 0.2.6. With it you can
+This repository is the public part of the instrument, version 0.2.7. With it you can
 
 - recompute the passports of the published measurements from their points and check that the
   published files are intact and reproducible;
@@ -30,11 +30,13 @@ neither its design nor its rules for choosing points are published. A passport d
 on it: it is computed from the published points alone, whoever chose them, so every number of a
 published passport can be checked without the closed part.
 
-## Version 0.2.6
+## Version 0.2.7
 
-This is the second version of the instrument, release 0.2.6. The first, 0.1.0, is the version the
+This is the second version of the instrument, release 0.2.7. The first, 0.1.0, is the version the
 article describes; the tag `v0.1.0` of this repository holds it and reproduces the numbers of the
-article. Release 0.2.6 changes the model of the synchronization: the number of rules and the density act on `P_sync`
+article. Release 0.2.7 publishes the measurements of GPT-5.4 nano and ERNIE 5.5 Flash Preview and, without their points, the
+passports of Nemotron 3.5 Super VL and Nemotron 3.5 Lightning with its reasoning on; the code is that of 0.2.6, by which the four
+passports are computed ([changelog](CHANGELOG.md)). Release 0.2.6 changed the model of the synchronization: the number of rules and the density act on `P_sync`
 together, so they form one grid, the law of the number of rules goes through the plateaus of its slices, and the level
 and the instruction capacity of `P_sync` come from that law; `P_sync` has one variance of the request shift for every
 model, so that the models are comparable ([passport model](docs/05-passport-model.md)). A passport opens with how it was
@@ -109,7 +111,7 @@ Controlled Load.* arXiv:2610.36095, 2026. [arXiv page](https://arxiv.org/abs/261
 [PDF](articles/instruction-capacity.pdf)
 
 The article describes version 0.1.0 of the instrument; the tag `v0.1.0` of this repository
-reproduces its numbers, and [Version 0.2.6](#version-026) above says what this version changes.
+reproduces its numbers, and [Version 0.2.7](#version-027) above says what this version changes.
 
 ## Quick start: recompute a published passport
 
@@ -159,20 +161,29 @@ the capacities and the document from it in seconds, for instance after a change 
 | [`pilot_gemini3_5_flash_lite_v58`](artefacts/pilot_gemini3_5_flash_lite_v58/passport.md) | `gemini-3.5-flash-lite` | 3,788 | 37,963,300 · 7,895,143 · 24,229,266 | 14.4 (13.2–15.7) · 12.9 |
 | [`pilot_gemini3_1_flash_lite_v57`](artefacts/pilot_gemini3_1_flash_lite_v57/passport.md) | `gemini-3.1-flash-lite` | 5,336 | 49,493,180 · 4,320,726 · 25,717,845 | 20.1 (16.6–24.5) · 16.4 |
 | [`pilot_gpt4_1_mini_v56`](artefacts/pilot_gpt4_1_mini_v56/passport.md) | `gpt-4.1-mini-2025-04-14` | 6,961 | 48,872,410 · 3,834,716 · 37,034,621 | 24.8 (22.8–27.0) · 22.0 |
+| [`pilot_gpt5_4_nano_v51`](artefacts/pilot_gpt5_4_nano_v51/passport.md) | `gpt-5.4-nano-2026-03-17` | 5,633 | 77,492,890 · 6,416,234 · 27,779,001 | 8.1 (7.5–8.8) · 8.1 |
+| [`pilot_ernie_5_5_flash_preview_v70`](artefacts/pilot_ernie_5_5_flash_preview_v70/passport.md) | `baidu/ernie-5.5-flash-preview:free` | 4,113 | 85,723,560 · 8,345,568 · 55,011,896 | 37.5 (32.4–43.5) · 35.9 |
 
 Intervals are 95%. The measurement of `gpt-4o-mini-2024-07-18` is the evidence base of the
 [empirical laws](docs/07-empirical-laws.md). The directory of every measurement holds the points, the description,
 the passport (`passport_data.json`, `passport.md`, `figures/`) and `passport.pdf` — the same passport as a PDF.
 
-The passports of three Nemotron models are published without their points in `passports/`. Their answers were generated
-through the free endpoints that NVIDIA serves on OpenRouter, and the NVIDIA API Trial Terms of Service of these endpoints
-do not allow the generated content to be distributed, so these passports cannot be recomputed from published points.
+Five passports of Nemotron models are published without their points in `passports/`. Their answers were generated through
+endpoints that NVIDIA serves, the free endpoints on OpenRouter and its API catalog, and the NVIDIA API Trial Terms of Service
+of these endpoints do not allow the generated content to be distributed, so these passports cannot be recomputed from
+published points.
 
 | Passport | Model | Points | Trials of `P_sync` · `H` · `F` | Instruction capacity of `H` at q = 0.5, rules: by law · binned |
 |---|---|---|---|---|
 | [`pilot_nemotron3_5_lightning_v43`](passports/pilot_nemotron3_5_lightning_v43/passport.md) | `nvidia/nemotron-3.5-lightning:free` | 4,753 | 15,128,220 · 590,450 · 8,874,561 | 10.0 (7.9–12.6) · 7.1 |
 | [`pilot_nemotron3_nano_omni_30b_a3b_reasoning_v45`](passports/pilot_nemotron3_nano_omni_30b_a3b_reasoning_v45/passport.md) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 3,695 | 14,277,800 · 829,924 · 7,690,262 | 34.3 (29.7–39.5) · 34.9 |
 | [`pilot_nemotron3_ultra_550b_a55b_v60`](passports/pilot_nemotron3_ultra_550b_a55b_v60/passport.md) | `nvidia/nemotron-3-ultra-550b-a55b:free` | 6,702 | 58,000,300 · 3,591,444 · 41,866,494 | 16.9 (15.8–18.1) · 16.5 |
+| [`pilot_nemotron3_5_super_vl_v61`](passports/pilot_nemotron3_5_super_vl_v61/passport.md) | `nvidia/nemotron-3.5-super-vl:free` | 6,066 | 87,360,050 · 12,558,466 · 72,834,908 | 88.6 (86.0–91.3) · 84.7 |
+| [`pilot_nemotron3_5_lightning_reasoning_v74`](passports/pilot_nemotron3_5_lightning_reasoning_v74/passport.md) | `nvidia/nemotron-3.5-lightning-30b-a3b` | 2,800 | 7,740,200 · 672,002 · 4,091,629 | 17.2 (14.2–20.8) · 14.8 |
+
+The model of `pilot_nemotron3_5_lightning_reasoning_v74` answered with its reasoning on and at most 18,000 tokens of
+reasoning a request. This is a condition of the measurement, and a comparison of this passport with the others keeps it in
+view.
 
 ## Measure your own model
 
@@ -208,8 +219,8 @@ in the provider registry ([`src/iec/model_client/`](src/iec/model_client/README.
 
 `assets/vocab/v1_intersection.json` holds 2220 English words, each a single token for the
 tokenizers of gpt-4o, gpt-4o-mini, gpt-3.5-turbo and Qwen2.5 ([vocabulary](docs/02-vocabulary.md)).
-Three more vocabularies are built by the same pipeline for other families of models:
-`v1_nemotron`, `v1_gemma4` and `v1_gemini35fl`.
+Four more vocabularies are built by the same pipeline for other families of models:
+`v1_nemotron`, `v1_gemma4`, `v1_gemini35fl` and `v1_ernie`.
 
 ```bash
 python scripts/verify_vocab.py                         # the file matches its reference
@@ -264,11 +275,14 @@ operations are marked `speed`; both are excluded by default.
   in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The corpora are not redistributed: the
   build code downloads them through NLTK.
 - The model answers in `artefacts/` are published here as part of the data. Those of
-  `gpt-4o-mini-2024-07-18` and `gpt-4.1-mini-2025-04-14` were generated through the OpenAI API: under OpenAI's terms for API
+  `gpt-4o-mini-2024-07-18`, `gpt-4.1-mini-2025-04-14` and `gpt-5.4-nano-2026-03-17` were generated through the OpenAI API: under OpenAI's terms for API
   customers the customer owns the output (OpenAI Services Agreement, section 4.1). Those of
   `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` were generated through the Gemini API: under
   the Gemini API Additional Terms of Service, Google won't claim ownership over generated content
-  (section "Use of Generated Content").
-- The answers of the Nemotron models are not published. They were generated through the free endpoints that NVIDIA serves
-  on OpenRouter, and the NVIDIA API Trial Terms of Service of these endpoints do not allow the generated content to be
-  distributed (section 4.2). Their passports, which hold statistics of the answers and no answer, are in `passports/`.
+  (section "Use of Generated Content"). Those of `baidu/ernie-5.5-flash-preview:free` were generated through the free
+  endpoint that Baidu Qianfan serves on OpenRouter: under the Baidu AI Cloud International Product and Service Terms,
+  outputs generated through its AI services constitute the content of the customer (section 3A.2).
+- The answers of the Nemotron models are not published. They were generated through endpoints that NVIDIA serves, the free
+  endpoints on OpenRouter and its API catalog, and the NVIDIA API Trial Terms of Service of these endpoints do not allow the
+  generated content to be distributed (section 4.2). Their passports, which hold statistics of the answers and no answer, are
+  in `passports/`.

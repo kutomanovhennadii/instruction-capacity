@@ -1,0 +1,32 @@
+{
+  "format_version": 1,
+  "model": {
+    "model_id": "baidu/ernie-5.5-flash-preview:free",
+    "provider": "openrouter",
+    "gen_params": {
+      "temperature": 0.0,
+      "max_tokens": 921600,
+      "top_p": 1.0,
+      "seed": 20260907
+    },
+    "tokenizer_name": "baidu/ERNIE-5.5-Flash-Preview",
+    "context_window_tokens": 1024000,
+    "response_ceiling_tokens": 921600
+  },
+  "protocol_version": "0.2",
+  "vocab_id": "v1_ernie",
+  "vocab_hash": "sha256:7ec2556e9b69ea4279a75896fd972c092a4e593543c41d24730c599d572ffe28",
+  "tariff": null,
+  "purchased": {
+    "first": "2026-12-01",
+    "last": "2026-12-07"
+  },
+  "files": {
+    "points-001.jsonl.gz": "31480363f8781772c3ef2d33873b2c760e49e8a33e8678e9d01250fe869a1e82",
+    "points-002.jsonl.gz": "390c5151dff63d8e1bf45afc6081c227bd48a6bdecfca297c65ce4dbdace122e",
+    "points-003.jsonl.gz": "3e31ff9c954ea9b127f964a8bae19f6e89459c571c7d1f563a9737d7a400f7c8",
+    "points-004.jsonl.gz": "569513bfebdbecf7fd1c8fddb53babc81e361958a102ea88dd93f7523840dd73",
+    "points-005.jsonl.gz": "eae648a2e2c41032ad71eb4a38d95c47c36cedbf623e5e656c1d686c6c63a69f",
+    "points-006.jsonl.gz": "fadf0bfeed56398ffd79d6e77c5d593e57c0a0b7e4849cdd6c64decdec49f2c2"
+  }
+}

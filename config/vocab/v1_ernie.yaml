@@ -1,0 +1,13 @@
+# Vocabulary of baidu/ernie-5.5-flash-preview: single tokens by the file tokenizer.json of the open repository
+# baidu/ERNIE-5.5-Flash-Preview (Apache-2.0). That every word is one token for the model itself is checked on the model
+# by its prompt token counts.
+# Run: python scripts/build_vocab.py --config config/vocab/v1_ernie.yaml --assets-dir my_vocab
+
+vocab_id: "v1_ernie"
+source: "cmudict"
+max_syllables: 1
+ascii_lower_only: true
+
+tokenizer_specs:
+  - provider: hfjson
+    name: baidu/ERNIE-5.5-Flash-Preview

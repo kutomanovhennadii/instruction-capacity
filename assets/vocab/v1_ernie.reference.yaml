@@ -1,0 +1,29 @@
+# Reference of the vocabulary version, written by scripts/build_vocab.py right
+# after the build. A changed vocabulary is a new version with a new vocab_id.
+# Check: python scripts/verify_vocab.py --vocab-id <vocab_id>
+
+format_version: 1
+vocab_id: v1_ernie
+built_at: '2026-12-01'
+hash: sha256:7ec2556e9b69ea4279a75896fd972c092a4e593543c41d24730c599d572ffe28
+size: 2335
+source: cmudict_monosyllabic_singular_nouns
+tokenizer_names:
+- hfjson/baidu/ERNIE-5.5-Flash-Preview
+build_params:
+  max_syllables: 1
+  ascii_lower_only: true
+code_constants:
+  min_word_length: 3
+  probe_prefix: ' '
+funnel:
+  candidates: 3581
+  intersection: 2335
+per_tokenizer:
+  hfjson/baidu/ERNIE-5.5-Flash-Preview: 2335
+provenance:
+  python: 3.11.2
+  nltk: 3.10.0
+  tiktoken: 0.13.0
+  transformers: 4.57.6
+  tokenizers: 0.22.2

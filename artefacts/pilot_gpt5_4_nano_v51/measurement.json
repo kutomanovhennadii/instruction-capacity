@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "model": {
+    "model_id": "gpt-5.4-nano-2026-03-17",
+    "provider": "openai",
+    "gen_params": {
+      "temperature": 0.0,
+      "max_tokens": 128000,
+      "top_p": 1.0,
+      "seed": 20260907
+    },
+    "tokenizer_name": "gpt-5-nano",
+    "context_window_tokens": 272000,
+    "response_ceiling_tokens": 128000
+  },
+  "protocol_version": "0.2",
+  "vocab_id": "v1_intersection",
+  "vocab_hash": "sha256:5a91097540bec6584f7ffc94bffb4e5a6a2a9087f28828fa44d7214ccfa75906",
+  "tariff": null,
+  "purchased": {
+    "first": "2026-11-03",
+    "last": "2026-12-06"
+  },
+  "files": {
+    "points-001.jsonl.gz": "b7770b2cc9d766a712528430081b898987b3ef63fe87535fae3bd0d09d98f6a7",
+    "points-002.jsonl.gz": "2d72e792bbe703238ff8562b53a7425a9365cd969ed9778977e80e3dfa58aa48",
+    "points-003.jsonl.gz": "67c0590f58c5aaf428be2169bb4c7537925d4fa284cc191e9910eadd7b635905",
+    "points-004.jsonl.gz": "a81eaffe942c6c930157e2d1e374076cdf4d934992bbed27c8e44f11d698d484",
+    "points-005.jsonl.gz": "8e0825ead43acda197ab2bd400f765d44e7ac75b60146d6e72552409d9eb56fc"
+  }
+}
