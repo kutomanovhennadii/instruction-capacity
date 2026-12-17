@@ -1,5 +1,91 @@
 # IEC — instruction capacity of language models
 
+IEC measures how the quality of a language model's answer declines as the load grows, and which errors appear along the way. The
+model replaces words in a text without meaning by a list of simple independent rules such as "lake → stone", and a program checks
+every replacement. The load is the size and the composition of such a task: the length of the text, the number of rules, the share
+of words that must be replaced.
+
+The repository holds eleven passports of ten models and the code that computes them. For the models of OpenAI, Google and Baidu all
+the answers are published as well: one command recomputes any of these passports, without calling the model.
+
+## Model passports
+
+A passport describes a model by laws, that is, by formulas that compute the quality of the answer from the load. The table gives
+three characteristics derived from these laws. All the models were measured under one protocol.
+
+- **Instruction capacity** is the number of rules at which the quality of the replacements falls to one half. Only the list of rules
+  grows; the other loads stay at their starting point: a text of 20 words, a word at the start of the answer.
+- **Point of 50%** is the size of a task in which the text and the list of rules grow together: one rule per 50 words, half of the
+  words to be replaced. At this point the probability of an error on the last word of the text reaches 50%.
+- **Structure of the errors** is how many of 100 errors at the point of 50% belong to each kind. Loss of synchronization: a word is
+  missing from the answer or is out of place. Wrong replacement: the word is in its place, but its rule is applied wrongly.
+
+**How to read the table.** The capacity and the point of 50% mark the boundary at which half of the results are wrong. A task that
+needs a correct answer has to be smaller, and the laws of the passport show by how much. Compare models within one column. The number
+of rules at the point of 50% cannot be compared with the capacity: the capacity adds up the contributions of all the rules of the
+list, while the point of 50% concerns the last word alone. This is why GPT-5.4 nano has the smallest capacity, 8.1 rules, and is
+still fifth of eleven by the size of the task at the point of 50%, counting from the largest. The structure of the errors shows how
+a model fails, not which model is better. The uncertainties of the numbers are in the passport: click the name of a model to open it.
+
+| Model | Instruction capacity, rules | Point of 50%, words / rules | Structure of the errors, %: loss of synchronization / wrong replacement |
+|---|--:|--:|--:|
+| [GPT-4o mini](artefacts/pilot_gpt4o_mini_v55/passport.md) | 36.6 | 1,078 / 22 | 93 / 7 |
+| [GPT-4.1 mini](artefacts/pilot_gpt4_1_mini_v56/passport.md) | 24.8 | 2,688 / 54 | 98 / 2 |
+| [GPT-5.4 nano](artefacts/pilot_gpt5_4_nano_v51/passport.md) | 8.1 | 2,543 / 51 | 13 / 87 |
+| [Gemini 3.1 Flash Lite](artefacts/pilot_gemini3_1_flash_lite_v57/passport.md) | 20.1 | 3,097 / 62 | 82 / 18 |
+| [Gemini 3.5 Flash Lite](artefacts/pilot_gemini3_5_flash_lite_v58/passport.md) | 14.4 | 560 / 11 | 1 / 99 |
+| [ERNIE 5.5 Flash Preview](artefacts/pilot_ernie_5_5_flash_preview_v70/passport.md) | 37.5 | 12,343 / 247 | 26 / 74 |
+| [Nemotron 3 Ultra](passports/pilot_nemotron3_ultra_550b_a55b_v60/passport.md) | 16.9 | 3,603 / 72 | 56 / 44 |
+| [Nemotron 3 Nano Omni](passports/pilot_nemotron3_nano_omni_30b_a3b_reasoning_v45/passport.md) | 34.3 | 164 / 3 | 1 / 99 |
+| [Nemotron 3.5 Super VL](passports/pilot_nemotron3_5_super_vl_v61/passport.md) | 88.6 | 1,346 / 27 | 2 / 98 |
+| [Nemotron 3.5 Lightning](passports/pilot_nemotron3_5_lightning_v43/passport.md) | 10.0 | 199 / 4 | 18 / 82 |
+| [Nemotron 3.5 Lightning, with reasoning](passports/pilot_nemotron3_5_lightning_reasoning_v74/passport.md) | 17.2 | 1,271 / 25 | 36 / 64 |
+
+The numbers are those of release 0.2.7 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it.
+
+<a name="article"></a>
+
+## Articles
+
+H. Kutomanov. *Instruction Capacity: Behavior and Degradation of Language Models under
+Controlled Load.* arXiv:2610.36095, 2026. [arXiv page](https://arxiv.org/abs/2610.36095) ·
+[PDF](articles/instruction-capacity.pdf)
+
+It introduces the instruction capacity and the method of measuring it.
+The article describes version 0.1.0 of the instrument; the tag `v0.1.0` of this repository
+reproduces its numbers, and [Version 0.2.7](#version-027) below says what this version changes.
+
+H. Kutomanov. *Degradation of Language Models under Controlled Load: Synchronization, Rule Execution and Misfires on the
+Background.* arXiv:2611.27404, 2026. [arXiv page](https://arxiv.org/abs/2611.27404)
+
+It separates the errors into three kinds and gives the passports of seven models, built by version 0.2.
+
+## Citation
+
+If you use the instrument or the passports, please cite the articles.
+
+```bibtex
+@article{kutomanov2026instruction,
+  title         = {Instruction Capacity: Behavior and Degradation of Language Models under Controlled Load},
+  author        = {Kutomanov, Hennadii},
+  year          = {2026},
+  eprint        = {2610.36095},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG}
+}
+
+@article{kutomanov2026degradation,
+  title         = {Degradation of Language Models under Controlled Load: Synchronization, Rule Execution and Misfires on the Background},
+  author        = {Kutomanov, Hennadii},
+  year          = {2026},
+  eprint        = {2611.27404},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG}
+}
+```
+
+## About the instrument
+
 IEC studies the behavior and degradation of a language model under controlled load. The load
 is set by the simplest independent instructions a program can check: *replace word A with
 word B*. A task gives the model a list of such rules and a text without meaning, made of words
@@ -29,89 +115,6 @@ already measured. This technology is the closed part of the instrument and is no
 neither its design nor its rules for choosing points are published. A passport does not depend
 on it: it is computed from the published points alone, whoever chose them, so every number of a
 published passport can be checked without the closed part.
-
-## Version 0.2.7
-
-This is the second version of the instrument, release 0.2.7. The first, 0.1.0, is the version the
-article describes; the tag `v0.1.0` of this repository holds it and reproduces the numbers of the
-article. Release 0.2.7 publishes the measurements of GPT-5.4 nano and ERNIE 5.5 Flash Preview and, without their points, the
-passports of Nemotron 3.5 Super VL and Nemotron 3.5 Lightning with its reasoning on; the code is that of 0.2.6, by which the four
-passports are computed ([changelog](CHANGELOG.md)). Release 0.2.6 changed the model of the synchronization: the number of rules and the density act on `P_sync`
-together, so they form one grid, the law of the number of rules goes through the plateaus of its slices, and the level
-and the instruction capacity of `P_sync` come from that law; `P_sync` has one variance of the request shift for every
-model, so that the models are comparable ([passport model](docs/05-passport-model.md)). A passport opens with how it was
-made, the main capacities with their errors and the standard stress test as tables; then come the formulas as
-mathematics, the tables of all the bins with their bounds and the figures after the correction. The seven passports are
-rebuilt ([changelog](CHANGELOG.md)). Release 0.2.5 changed how the anchors of lines are found and how `P_sync` is counted. An
-answer line now stands on a text line by its background words, and of all such pairs the anchors
-are the longest chain going forward in both texts ([answer validation](docs/04-answer-validation.md));
-a trial of `P_sync` is a word of the text, and a word the model wrote beyond the text is no trial.
-Before, an answer that rewrote the text many times put thousands of failures into one cell of the
-grid. The alignment is faster, and the seven passports are rebuilt ([changelog](CHANGELOG.md)).
-Release 0.2.4 replaced the measure of the density by the standard stress test
-([stress test](docs/08-stress-test.md)): at the density 0.5 and one rule per 50 words of the text the
-task grows until the combined error of the last word, a lost place or a wrong replacement of a rule
-word, reaches one half for the median request, and the passport gives the size of that task, the
-structure of its errors and the influence of the loads on every kind of them, with 95% intervals.
-Every section of a quantity publishes the covariance of the parameters of its laws, from which the
-stress test takes its intervals; the laws, levels and
-capacities of the passports are those of 0.2.3. Release 0.2.3 removed the points of Nemotron 3.5
-Lightning and Nemotron 3 Nano Omni 30B A3B Reasoning, whose answers the terms of their endpoints do
-not allow to distribute, and kept their passports in `passports/`. Release 0.2.2 published the measurement of GPT-4.1 mini and the passport of
-Nemotron 3 Ultra 550B A55B without its points, keeps the fits of a passport in a file so that a change of the laws
-recomputes it in seconds, and checks a published measurement so that a fit at the edge of its
-convergence does not decide the check. Release 0.2.1 corrected how the passport of 0.2.0 chooses and fits its laws: every law takes
-the form with the smallest `QAIC` among its candidates, the slices of the grids choose their form too,
-a point of a law weighs `1/(σᵢ² + τ²)`, the amplitudes and slopes of the curves take either sign, a
-quantity whose variance by the load turns a bin against the median request of the data is fitted with
-one variance, and a capacity beyond the largest floating-point number is written as such. The points of
-the published measurements are those of 0.2.0, and their passports are recomputed.
-
-Version 0.2 keeps the task: the prompt, the text, the vocabulary `v1_intersection` and the format
-of the point records are those of 0.1.0, and the protocol version is `0.2`. It changes how an answer
-is read and what the passport describes:
-
-- **Reading of an answer.** Version 0.1.0 matched an answer with the reference line by line; version
-  0.2 aligns it by places, so skipped pieces of text, returns, repeats, glued and split lines are seen
-  and counted in words ([answer validation](docs/04-answer-validation.md)).
-- **Quantities.** Version 0.1.0 counted one outcome, a right replacement on a rule word; version 0.2
-  counts three, `P_sync`, `H` and `F`, which combine as `P_correct = P_sync · [π · H + (1 − π) · (1 − F)]`.
-- **Models and laws.** Every quantity has its own model, laws, level and capacities
-  ([passport model](docs/05-passport-model.md), [empirical laws](docs/07-empirical-laws.md)). The
-  loss of the place in the text is `P_sync`, so the laws of the collapse of the answer are gone.
-- **Spread of request difficulty.** Version 0.1.0 had one variance of the shift of a request. In
-  version 0.2 the model is a GLMM with heterogeneous random-intercept variance: the variance depends on
-  the load of the request, its text length, density and number of rules, and its groups are a part
-  of the passport; `P_sync` keeps one variance for every model.
-- **Capacities.** All three quantities have the instruction and the fatigue capacities, taken at
-  the level 0.5, where they do not depend on the spread of request difficulty; the guaranteed
-  capacities of 0.1.0 are gone. The standard stress test describes how the model fails a task of
-  typical proportions: the size of the task at which the last word fails in half of the cases and
-  the structure of the errors there.
-- **One standard of the passport.** Every law goes through every bin with a coefficient, each bin
-  weighing `1/(σᵢ² + τ²)`; a bin leaves a law only as an outlier beyond three standard deviations of
-  the residuals (the procedure of astropy). Every law takes the form with the smallest
-  `QAIC = χ²/ĉ + 2k` among the candidates of its block, and the established form of the block wins a
-  tie ([passport model](docs/05-passport-model.md)). A call that does not fit the time limit is retried
-  once with twice the limit, an answer without a word once; a second failure is `api_error` with the
-  code of its reason.
-- **Measurements, vocabularies, commands.** The published measurement of GPT-4o mini is new and
-  contains the points of the measurement of 0.1.0; the measurements of Gemini 3.5 Flash Lite,
-  Gemini 3.1 Flash Lite and GPT-4.1 mini are published with it, and the passports of Nemotron 3.5
-  Lightning, Nemotron 3 Nano Omni 30B A3B Reasoning and Nemotron 3 Ultra 550B A55B without their points. Three more vocabularies are published with their build configs and
-  tokenizers. `build_passport.py` and `verify.py` work with the new `passport_data.json`.
-
-The numbers of a passport of version 0.2 are not those of the article: the answer is read differently and
-the quantities are others. The full list of changes is in the [CHANGELOG](CHANGELOG.md).
-
-## Article
-
-H. Kutomanov. *Instruction Capacity: Behavior and Degradation of Language Models under
-Controlled Load.* arXiv:2610.36095, 2026. [arXiv page](https://arxiv.org/abs/2610.36095) ·
-[PDF](articles/instruction-capacity.pdf)
-
-The article describes version 0.1.0 of the instrument; the tag `v0.1.0` of this repository
-reproduces its numbers, and [Version 0.2.7](#version-027) above says what this version changes.
 
 ## Quick start: recompute a published passport
 
@@ -232,6 +235,80 @@ A rebuild prints the hash of the vocabulary: it must equal the hash in
 `assets/vocab/<vocab_id>.reference.yaml`. The rebuild downloads the NLTK corpora and the tokenizer
 files on first use. A vocabulary read from the count of a Gemini model needs `GEMINI_API_KEY`.
 
+## Version 0.2.7
+
+This is the second version of the instrument, release 0.2.7. The first, 0.1.0, is the version the
+article describes; the tag `v0.1.0` of this repository holds it and reproduces the numbers of the
+article. Release 0.2.7 publishes the measurements of GPT-5.4 nano and ERNIE 5.5 Flash Preview and, without their points, the
+passports of Nemotron 3.5 Super VL and Nemotron 3.5 Lightning with its reasoning on; the code is that of 0.2.6, by which the four
+passports are computed ([changelog](CHANGELOG.md)). Release 0.2.6 changed the model of the synchronization: the number of rules and the density act on `P_sync`
+together, so they form one grid, the law of the number of rules goes through the plateaus of its slices, and the level
+and the instruction capacity of `P_sync` come from that law; `P_sync` has one variance of the request shift for every
+model, so that the models are comparable ([passport model](docs/05-passport-model.md)). A passport opens with how it was
+made, the main capacities with their errors and the standard stress test as tables; then come the formulas as
+mathematics, the tables of all the bins with their bounds and the figures after the correction. The seven passports are
+rebuilt ([changelog](CHANGELOG.md)). Release 0.2.5 changed how the anchors of lines are found and how `P_sync` is counted. An
+answer line now stands on a text line by its background words, and of all such pairs the anchors
+are the longest chain going forward in both texts ([answer validation](docs/04-answer-validation.md));
+a trial of `P_sync` is a word of the text, and a word the model wrote beyond the text is no trial.
+Before, an answer that rewrote the text many times put thousands of failures into one cell of the
+grid. The alignment is faster, and the seven passports are rebuilt ([changelog](CHANGELOG.md)).
+Release 0.2.4 replaced the measure of the density by the standard stress test
+([stress test](docs/08-stress-test.md)): at the density 0.5 and one rule per 50 words of the text the
+task grows until the combined error of the last word, a lost place or a wrong replacement of a rule
+word, reaches one half for the median request, and the passport gives the size of that task, the
+structure of its errors and the influence of the loads on every kind of them, with 95% intervals.
+Every section of a quantity publishes the covariance of the parameters of its laws, from which the
+stress test takes its intervals; the laws, levels and
+capacities of the passports are those of 0.2.3. Release 0.2.3 removed the points of Nemotron 3.5
+Lightning and Nemotron 3 Nano Omni 30B A3B Reasoning, whose answers the terms of their endpoints do
+not allow to distribute, and kept their passports in `passports/`. Release 0.2.2 published the measurement of GPT-4.1 mini and the passport of
+Nemotron 3 Ultra 550B A55B without its points, keeps the fits of a passport in a file so that a change of the laws
+recomputes it in seconds, and checks a published measurement so that a fit at the edge of its
+convergence does not decide the check. Release 0.2.1 corrected how the passport of 0.2.0 chooses and fits its laws: every law takes
+the form with the smallest `QAIC` among its candidates, the slices of the grids choose their form too,
+a point of a law weighs `1/(σᵢ² + τ²)`, the amplitudes and slopes of the curves take either sign, a
+quantity whose variance by the load turns a bin against the median request of the data is fitted with
+one variance, and a capacity beyond the largest floating-point number is written as such. The points of
+the published measurements are those of 0.2.0, and their passports are recomputed.
+
+Version 0.2 keeps the task: the prompt, the text, the vocabulary `v1_intersection` and the format
+of the point records are those of 0.1.0, and the protocol version is `0.2`. It changes how an answer
+is read and what the passport describes:
+
+- **Reading of an answer.** Version 0.1.0 matched an answer with the reference line by line; version
+  0.2 aligns it by places, so skipped pieces of text, returns, repeats, glued and split lines are seen
+  and counted in words ([answer validation](docs/04-answer-validation.md)).
+- **Quantities.** Version 0.1.0 counted one outcome, a right replacement on a rule word; version 0.2
+  counts three, `P_sync`, `H` and `F`, which combine as `P_correct = P_sync · [π · H + (1 − π) · (1 − F)]`.
+- **Models and laws.** Every quantity has its own model, laws, level and capacities
+  ([passport model](docs/05-passport-model.md), [empirical laws](docs/07-empirical-laws.md)). The
+  loss of the place in the text is `P_sync`, so the laws of the collapse of the answer are gone.
+- **Spread of request difficulty.** Version 0.1.0 had one variance of the shift of a request. In
+  version 0.2 the model is a GLMM with heterogeneous random-intercept variance: the variance depends on
+  the load of the request, its text length, density and number of rules, and its groups are a part
+  of the passport; `P_sync` keeps one variance for every model.
+- **Capacities.** All three quantities have the instruction and the fatigue capacities, taken at
+  the level 0.5, where they do not depend on the spread of request difficulty; the guaranteed
+  capacities of 0.1.0 are gone. The standard stress test describes how the model fails a task of
+  typical proportions: the size of the task at which the last word fails in half of the cases and
+  the structure of the errors there.
+- **One standard of the passport.** Every law goes through every bin with a coefficient, each bin
+  weighing `1/(σᵢ² + τ²)`; a bin leaves a law only as an outlier beyond three standard deviations of
+  the residuals (the procedure of astropy). Every law takes the form with the smallest
+  `QAIC = χ²/ĉ + 2k` among the candidates of its block, and the established form of the block wins a
+  tie ([passport model](docs/05-passport-model.md)). A call that does not fit the time limit is retried
+  once with twice the limit, an answer without a word once; a second failure is `api_error` with the
+  code of its reason.
+- **Measurements, vocabularies, commands.** The published measurement of GPT-4o mini is new and
+  contains the points of the measurement of 0.1.0; the measurements of Gemini 3.5 Flash Lite,
+  Gemini 3.1 Flash Lite and GPT-4.1 mini are published with it, and the passports of Nemotron 3.5
+  Lightning, Nemotron 3 Nano Omni 30B A3B Reasoning and Nemotron 3 Ultra 550B A55B without their points. Three more vocabularies are published with their build configs and
+  tokenizers. `build_passport.py` and `verify.py` work with the new `passport_data.json`.
+
+The numbers of a passport of version 0.2 are not those of the article: the answer is read differently and
+the quantities are others. The full list of changes is in the [CHANGELOG](CHANGELOG.md).
+
 ## Documentation
 
 1. [Instruction capacity: the unit and the experiment](docs/01-instruction-capacity.md)
@@ -241,6 +318,7 @@ files on first use. A vocabulary read from the count of a Gemini model needs `GE
 5. [The passport model](docs/05-passport-model.md)
 6. [Data format](docs/06-data-format.md)
 7. [Empirical laws](docs/07-empirical-laws.md)
+8. [The standard stress test](docs/08-stress-test.md)
 
 ## Repository layout
 
