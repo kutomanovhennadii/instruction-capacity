@@ -70,8 +70,10 @@ All models are studied under one protocol, whatever the kind and the amount of s
 
 ### Contact
 
-Proposals to collaborate, to study a model or to support the project are welcome by email, at kutomanov.hennadii@gmail.com or
-hkutomanov@gmail.com, or in the Issues section of this repository.
+Proposals to collaborate, to study a model or to support the project are welcome by email, at
+[kutomanov.hennadii@gmail.com](mailto:kutomanov.hennadii@gmail.com?subject=Instruction%20Capacity) or
+[hkutomanov@gmail.com](mailto:hkutomanov@gmail.com?subject=Instruction%20Capacity),
+or in the Issues section of this repository.
 
 Please do not send API keys or passwords. We will agree separately on a safe way to provide access.
 
