@@ -22,6 +22,11 @@ ENDS = (
 )
 #: The licences of the repository: ``LICENSE`` and ``LICENSE-CC-BY-4.0.txt``.
 LICENSE = "the passport and the data: CC BY 4.0; the code: MIT"
+#: The licence of a measurement through the OpenAI API: the terms of OpenAI do not let its answers train competing models.
+OPENAI_LICENSE = (
+    "the passport and the data: CC BY 4.0, except the answers of the model: they may be used for checks and research, "
+    "not to develop models that compete with OpenAI; the code: MIT"
+)
 #: How many characters of the hash of the vocabulary are printed; the whole hash stands in ``measurement.json``.
 HASH_LENGTH = len("sha256:") + 16
 NOT_RECORDED = "not recorded"
@@ -95,7 +100,7 @@ def conditions_lines(passport: Mapping[str, Any]) -> list[str]:
         ("Protocol", conditions["protocol_version"]),
         ("Vocabulary", f"`{conditions['vocab_id']}`, {conditions['vocab_hash'][:HASH_LENGTH]}…"),
         ("Measurement", f"`{passport['model']['experiment_id']}`"),
-        ("License", LICENSE),
+        ("License", OPENAI_LICENSE if conditions["provider"] == "openai" else LICENSE),
     ]
     return [
         "## How this passport was made",

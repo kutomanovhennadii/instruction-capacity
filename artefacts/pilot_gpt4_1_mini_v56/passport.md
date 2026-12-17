@@ -17,7 +17,7 @@
 | Protocol | 0.2 |
 | Vocabulary | `v1_intersection`, sha256:5a91097540bec658… |
 | Measurement | `pilot_gpt4_1_mini_v56` |
-| License | the passport and the data: CC BY 4.0; the code: MIT |
+| License | the passport and the data: CC BY 4.0, except the answers of the model: they may be used for checks and research, not to develop models that compete with OpenAI; the code: MIT |
 
 The method is described in `docs/05-passport-model.md` of the repository.
 

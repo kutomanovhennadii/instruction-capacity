@@ -136,14 +136,16 @@ def build_openai_http_client(
 #: is supported"), that is **every** point of the series would fail. Checked by prefix, not
 #: by the exact ``model_id``: a series measures a pinned revision
 #: (``gpt-5.4-mini-2026-03-17``), and a list of revisions here would duplicate the registry.
-_SAMPLING_FREE_PREFIXES: tuple[str, ...] = ("gpt-5", "o1", "o3", "o4")
+_SAMPLING_FREE_PREFIXES: tuple[str, ...] = ("gpt-5", "gpt-6-luna", "o1", "o3", "o4")
 
 
 #: Models to which the reasoning level is sent explicitly and equal to ``none``.
 #: gpt-5.4-mini can reason hidden before answering; by default the API does not do it, but a
-#: measurement condition must not depend on a provider default. The prefix is narrow: the
-#: value ``none`` is documented only for this family; early gpt-5 models do not know it.
-_REASONING_NONE_PREFIXES: tuple[str, ...] = ("gpt-5.4",)
+#: measurement condition must not depend on a provider default. gpt-5.6 reasons by default
+#: (``medium``), and its model pages document ``none`` as well; so does the page of gpt-6-luna.
+#: The prefixes are narrow: early gpt-5 models do not know the value ``none``, and gpt-6.2-sol
+#: rejects it.
+_REASONING_NONE_PREFIXES: tuple[str, ...] = ("gpt-5.4", "gpt-5.6", "gpt-6-luna")
 
 
 def _rejects_sampling_params(model_id: str) -> bool:
@@ -170,7 +172,7 @@ def _build_request_payload(model_id: str, prompt: Prompt, params: GenParams) -> 
     This does not change the measurement conditions: such a model has no tunable sampling
     anyway, and ``temperature = 0`` in the config meant exactly "no sampling".
 
-    Models of the gpt-5.4 family get the reasoning level ``none`` explicitly
+    Models of the gpt-5.4 and gpt-5.6 families and gpt-6-luna get the reasoning level ``none``
     (:data:`_REASONING_NONE_PREFIXES`): capacity is measured without hidden reasoning, as for
     models that do not have it.
     """

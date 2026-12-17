@@ -29,7 +29,8 @@ class VocabBuildConfig(BaseModel):
 
     Loaded from YAML by :func:`load_vocab_config`; all filtering parameters live here, not
     in the code. ``tokenizer_specs`` sets the tokenizer set over which the intersection of
-    single-token sets is taken. ``format_version`` is the version of the file format
+    single-token sets is taken. ``excluded_words`` are left out of the intersection: words whose
+    meaning makes a model refuse the task. ``format_version`` is the version of the file format
     (specification §5): version 1 is the only one, and a file without the field is of version 1.
     """
 
@@ -40,6 +41,7 @@ class VocabBuildConfig(BaseModel):
     source: str = "cmudict"
     max_syllables: int = 1
     ascii_lower_only: bool = True
+    excluded_words: list[str] = []
     tokenizer_specs: list[TokenizerSpec]
 
     @field_validator("tokenizer_specs")

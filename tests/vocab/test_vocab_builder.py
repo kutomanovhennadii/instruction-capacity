@@ -62,6 +62,18 @@ def test_intersection_is_narrower_than_either_set() -> None:
     assert vocab.size == 1
 
 
+def test_excluded_words_leave_the_vocabulary_and_stand_in_its_parameters() -> None:
+    wide = [MockTokenizer(name="mock/wide", single_token_max_chars=20)]
+    config = _config().model_copy(update={"excluded_words": ["mountains", "absent"]})
+
+    vocab = VocabBuilder(config, wide, word_source=_source(WORDS)).build()
+    plain = VocabBuilder(_config(), wide, word_source=_source(WORDS)).build()
+
+    assert vocab.words == frozenset({"lake", "flabbergast"})
+    assert vocab.build_params["excluded_words"] == ["absent", "mountains"]
+    assert "excluded_words" not in plain.build_params
+
+
 def test_empty_source_raises_vocab_error() -> None:
     builder = VocabBuilder(
         _config(),

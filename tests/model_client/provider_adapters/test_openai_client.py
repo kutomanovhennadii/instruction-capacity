@@ -403,20 +403,26 @@ def test_reasoning_models_get_no_sampling_params(adapter_factory) -> None:
     assert payload["messages"] == [{"role": "user", "content": "x"}]
 
 
-def test_gpt_5_4_gets_reasoning_effort_none(adapter_factory) -> None:
-    """gpt-5.4 gets ``reasoning_effort = none``, gpt-4o-mini gets none at all."""
+def test_gpt_5_4_5_6_and_6_luna_get_reasoning_effort_none(adapter_factory) -> None:
+    """gpt-5.4, gpt-5.6 and gpt-6-luna get ``reasoning_effort = none``, gpt-4o-mini gets none at all."""
     seen: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
         return httpx.Response(200, json=_success_body())
 
-    for model_id in ("gpt-5.4-mini-2026-03-17", "gpt-4o-mini-2024-07-18"):
+    for model_id in (
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-5.6-luna",
+        "gpt-6-luna",
+        "gpt-4o-mini-2024-07-18",
+    ):
         adapter = adapter_factory(handler, model_id=model_id)
         adapter.generate(Prompt(text="x"), GenParams(temperature=0.0, max_tokens=64))
 
-    reasoning, plain = (json.loads(request.content) for request in seen)
-    assert reasoning["reasoning_effort"] == "none"
+    *reasoning, plain = (json.loads(request.content) for request in seen)
+    assert [body["reasoning_effort"] for body in reasoning] == ["none"] * 3
+    assert all("temperature" not in body for body in reasoning)
     assert "reasoning_effort" not in plain
 
 

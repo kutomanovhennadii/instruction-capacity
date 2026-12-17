@@ -99,7 +99,7 @@ class VocabBuilder:
             )
 
         per_tokenizer_sets = self._single_token_sets(base_words)
-        intersection = self._intersect(per_tokenizer_sets)
+        intersection = self._intersect(per_tokenizer_sets) - set(self._config.excluded_words)
         self._logger.info(f"intersection size {len(intersection)}")
         if not intersection:
             raise VocabError(
@@ -132,16 +132,23 @@ class VocabBuilder:
         return set.intersection(*sets)
 
     def _assemble(self, words: set[str]) -> Vocab:
-        """Assemble the ``Vocab`` contract with the hash and build metadata."""
+        """Assemble the ``Vocab`` contract with the hash and build metadata.
+
+        The excluded words enter the build parameters only when there are any, so the metadata
+        of a vocabulary without them stays as it was.
+        """
         frozen = frozenset(words)
+        build_params: dict[str, object] = {
+            "max_syllables": self._config.max_syllables,
+            "ascii_lower_only": self._config.ascii_lower_only,
+        }
+        if self._config.excluded_words:
+            build_params["excluded_words"] = sorted(self._config.excluded_words)
         return Vocab(
             vocab_id=self._config.vocab_id,
             words=frozen,
             hash=Vocab.compute_hash(frozen),
             tokenizer_names=tuple(tokenizer.name for tokenizer in self._tokenizers),
             source=f"{self._config.source}_monosyllabic_singular_nouns",
-            build_params={
-                "max_syllables": self._config.max_syllables,
-                "ascii_lower_only": self._config.ascii_lower_only,
-            },
+            build_params=build_params,
         )

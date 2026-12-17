@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.8
+
+**Measurements.** The passport of `pilot_nemotron3_5_bolt_e4b_v82` of `nvidia/nemotron-3.5-bolt-e4b` (3,444 answered points) with the
+vocabulary `v1_gemma4` is published in `passports/` without its points: the answers came from the API catalog of NVIDIA, whose NVIDIA
+API Trial Terms of Service do not allow the generated content to be distributed. The endpoint had cut off 71 long answers; these
+points were asked again under the same conditions with streamed answers, so every point of the passport has its answer. Of these 71
+answers 49 ran to the limit of 32,768 tokens. The passport is computed by the code of 0.2.7, whose calculation this release does not
+change.
+
+**Licence.** The answers of `gpt-4o-mini-2024-07-18`, `gpt-4.1-mini-2025-04-14` and `gpt-5.4-nano-2026-03-17` are set apart from the
+licence of the data: they may be used for checks of the passports and for research, not to develop AI models that compete with the
+products and services of OpenAI (OpenAI Services Agreement, section 3.3(e)). The line "License" of these three passports and of every
+new passport of a measurement through the OpenAI API says so. The numbers of the passports do not change.
+
+**OpenAI client.** GPT-5.6 and GPT-6 Luna are called without the sampling parameters and with the reasoning effort `none`.
+
+**Vocabulary.** The config of a vocabulary may have `excluded_words`, words that are left out of the vocabulary after all the filters.
+
 ## 0.2.7
 
 **Measurements.** Two measurements are published: `pilot_gpt5_4_nano_v51` of `gpt-5.4-nano-2026-03-17` with the vocabulary

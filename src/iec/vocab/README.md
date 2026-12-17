@@ -26,7 +26,7 @@ word_source.load_noun_monosyllables(config)     # corpus -> candidates
     lowercase ASCII -> length >= MIN_WORD_LENGTH -> <= max_syllables syllables
     -> nouns (WordNet) -> singular (lemmatizer)
 VocabBuilder.build()                            # candidates -> V
-    single token for each tokenizer -> intersection -> hash -> Vocab
+    single token for each tokenizer -> intersection -> minus excluded_words -> hash -> Vocab
 ```
 
 Every step logs the word count before and after itself, and the single-token filter logs the size of the set per tokenizer.
@@ -45,8 +45,12 @@ given string as is.
 
 **Thresholds are fixed in the code, not in the config.** `MIN_WORD_LENGTH = 3`, `PROBE_PREFIX`, the part of speech and the
 number are constants and steps of the pipeline. `config/vocab.yaml` holds only `vocab_id`, `source`, `max_syllables`,
-`ascii_lower_only` and the tokenizer set, with an optional `format_version`. The instrument has one mode of operation;
+`ascii_lower_only` and the tokenizer set, with an optional `format_version` and an optional list `excluded_words`. The instrument has one mode of operation;
 otherwise one would have to recover from a file which mode built it.
+
+**A vocabulary may leave words out by name.** The meaning of a word does not matter to the protocol, but it may matter to a
+model, which may refuse a task because of obscene and offensive words in the text. The list of the words left out stands in
+`excluded_words` of the config of the vocabulary and in `build_params` of its file.
 
 ## Files and their versions
 

@@ -5,7 +5,7 @@ model replaces words in a text without meaning by a list of simple independent r
 every replacement. The load is the size and the composition of such a task: the length of the text, the number of rules, the share
 of words that must be replaced.
 
-The repository holds eleven passports of ten models and the code that computes them. For the models of OpenAI, Google and Baidu all
+The repository holds twelve passports of eleven models and the code that computes them. For the models of OpenAI, Google and Baidu all
 the answers are published as well: one command recomputes any of these passports, without calling the model.
 
 ## Model passports
@@ -24,7 +24,7 @@ three characteristics derived from these laws. All the models were measured unde
 needs a correct answer has to be smaller, and the laws of the passport show by how much. Compare models within one column. The number
 of rules at the point of 50% cannot be compared with the capacity: the capacity adds up the contributions of all the rules of the
 list, while the point of 50% concerns the last word alone. This is why GPT-5.4 nano has the smallest capacity, 8.1 rules, and is
-still fifth of eleven by the size of the task at the point of 50%, counting from the largest. The structure of the errors shows how
+still fifth of twelve by the size of the task at the point of 50%, counting from the largest. The structure of the errors shows how
 a model fails, not which model is better. The uncertainties of the numbers are in the passport: click the name of a model to open it.
 
 | Model | Instruction capacity, rules | Point of 50%, words / rules | Structure of the errors, %: loss of synchronization / wrong replacement |
@@ -40,8 +40,9 @@ a model fails, not which model is better. The uncertainties of the numbers are i
 | [Nemotron 3.5 Super VL](passports/pilot_nemotron3_5_super_vl_v61/passport.md) | 88.6 | 1,346 / 27 | 2 / 98 |
 | [Nemotron 3.5 Lightning](passports/pilot_nemotron3_5_lightning_v43/passport.md) | 10.0 | 199 / 4 | 18 / 82 |
 | [Nemotron 3.5 Lightning, with reasoning](passports/pilot_nemotron3_5_lightning_reasoning_v74/passport.md) | 17.2 | 1,271 / 25 | 36 / 64 |
+| [Nemotron 3.5 Bolt E4B](passports/pilot_nemotron3_5_bolt_e4b_v82/passport.md) | 63.7 | 2,381 / 48 | 89 / 11 |
 
-The numbers are those of release 0.2.7 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it.
+The numbers are those of release 0.2.8 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it.
 
 <a name="article"></a>
 
@@ -53,7 +54,7 @@ Controlled Load.* arXiv:2610.36095, 2026. [arXiv page](https://arxiv.org/abs/261
 
 It introduces the instruction capacity and the method of measuring it.
 The article describes version 0.1.0 of the instrument; the tag `v0.1.0` of this repository
-reproduces its numbers, and [Version 0.2.7](#version-027) below says what this version changes.
+reproduces its numbers, and [Version 0.2.8](#version-028) below says what this version changes.
 
 H. Kutomanov. *Degradation of Language Models under Controlled Load: Synchronization, Rule Execution and Misfires on the
 Background.* arXiv:2611.27404, 2026. [arXiv page](https://arxiv.org/abs/2611.27404)
@@ -102,7 +103,7 @@ test, the size of a task of typical proportions at which the last word fails in 
 and what its errors consist of — form the **passport** of the model under measurement, together
 with the way the spread of difficulty between requests depends on the load.
 
-This repository is the public part of the instrument, version 0.2.7. With it you can
+This repository is the public part of the instrument, version 0.2.8. With it you can
 
 - recompute the passports of the published measurements from their points and check that the
   published files are intact and reproducible;
@@ -171,7 +172,7 @@ Intervals are 95%. The measurement of `gpt-4o-mini-2024-07-18` is the evidence b
 [empirical laws](docs/07-empirical-laws.md). The directory of every measurement holds the points, the description,
 the passport (`passport_data.json`, `passport.md`, `figures/`) and `passport.pdf` — the same passport as a PDF.
 
-Five passports of Nemotron models are published without their points in `passports/`. Their answers were generated through
+Six passports of Nemotron models are published without their points in `passports/`. Their answers were generated through
 endpoints that NVIDIA serves, the free endpoints on OpenRouter and its API catalog, and the NVIDIA API Trial Terms of Service
 of these endpoints do not allow the generated content to be distributed, so these passports cannot be recomputed from
 published points.
@@ -183,6 +184,7 @@ published points.
 | [`pilot_nemotron3_ultra_550b_a55b_v60`](passports/pilot_nemotron3_ultra_550b_a55b_v60/passport.md) | `nvidia/nemotron-3-ultra-550b-a55b:free` | 6,702 | 58,000,300 · 3,591,444 · 41,866,494 | 16.9 (15.8–18.1) · 16.5 |
 | [`pilot_nemotron3_5_super_vl_v61`](passports/pilot_nemotron3_5_super_vl_v61/passport.md) | `nvidia/nemotron-3.5-super-vl:free` | 6,066 | 87,360,050 · 12,558,466 · 72,834,908 | 88.6 (86.0–91.3) · 84.7 |
 | [`pilot_nemotron3_5_lightning_reasoning_v74`](passports/pilot_nemotron3_5_lightning_reasoning_v74/passport.md) | `nvidia/nemotron-3.5-lightning-30b-a3b` | 2,800 | 7,740,200 · 672,002 · 4,091,629 | 17.2 (14.2–20.8) · 14.8 |
+| [`pilot_nemotron3_5_bolt_e4b_v82`](passports/pilot_nemotron3_5_bolt_e4b_v82/passport.md) | `nvidia/nemotron-3.5-bolt-e4b` | 3,444 | 16,331,620 · 878,052 · 13,948,524 | 63.7 (40.6–100) · at least 64 |
 
 The model of `pilot_nemotron3_5_lightning_reasoning_v74` answered with its reasoning on and at most 18,000 tokens of
 reasoning a request. This is a condition of the measurement, and a comparison of this passport with the others keeps it in
@@ -235,13 +237,18 @@ A rebuild prints the hash of the vocabulary: it must equal the hash in
 `assets/vocab/<vocab_id>.reference.yaml`. The rebuild downloads the NLTK corpora and the tokenizer
 files on first use. A vocabulary read from the count of a Gemini model needs `GEMINI_API_KEY`.
 
-## Version 0.2.7
+## Version 0.2.8
 
-This is the second version of the instrument, release 0.2.7. The first, 0.1.0, is the version the
+This is the second version of the instrument, release 0.2.8. The first, 0.1.0, is the version the
 article describes; the tag `v0.1.0` of this repository holds it and reproduces the numbers of the
-article. Release 0.2.7 publishes the measurements of GPT-5.4 nano and ERNIE 5.5 Flash Preview and, without their points, the
-passports of Nemotron 3.5 Super VL and Nemotron 3.5 Lightning with its reasoning on; the code is that of 0.2.6, by which the four
-passports are computed ([changelog](CHANGELOG.md)). Release 0.2.6 changed the model of the synchronization: the number of rules and the density act on `P_sync`
+article. Release 0.2.8 publishes the passport of Nemotron 3.5 Bolt E4B without its points and sets the
+answers generated through the OpenAI API apart from the licence of the rest of the data
+([license](#license)); the calculation of a passport is that of 0.2.6, and the numbers of the other
+passports do not change ([changelog](CHANGELOG.md)). Release 0.2.7 published the measurements of
+GPT-5.4 nano and ERNIE 5.5 Flash Preview and, without their points, the passports of Nemotron 3.5
+Super VL and Nemotron 3.5 Lightning with its reasoning on; the code is that of 0.2.6, by which the
+four passports are computed ([changelog](CHANGELOG.md)). Release 0.2.6 changed the model of the
+synchronization: the number of rules and the density act on `P_sync`
 together, so they form one grid, the law of the number of rules goes through the plateaus of its slices, and the level
 and the instruction capacity of `P_sync` come from that law; `P_sync` has one variance of the request shift for every
 model, so that the models are comparable ([passport model](docs/05-passport-model.md)). A passport opens with how it was
@@ -347,14 +354,18 @@ operations are marked `speed`; both are excluded by default.
 
 - Code — `src/`, `scripts/`, `tests/`, `config/`, `pyproject.toml`: MIT License, see
   [LICENSE](LICENSE).
-- Data and documents — `artefacts/`, `passports/`, `articles/`, `assets/vocab/`, `docs/`, this README: Creative
+- Data and documents — `artefacts/` (except the answers of the OpenAI models, see below), `passports/`,
+  `articles/`, `assets/vocab/`, `docs/`, this README: Creative
   Commons Attribution 4.0 International, see [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt).
 - The vocabulary is derived from the CMU Pronouncing Dictionary and WordNet; their notices are
   in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The corpora are not redistributed: the
   build code downloads them through NLTK.
 - The model answers in `artefacts/` are published here as part of the data. Those of
   `gpt-4o-mini-2024-07-18`, `gpt-4.1-mini-2025-04-14` and `gpt-5.4-nano-2026-03-17` were generated through the OpenAI API: under OpenAI's terms for API
-  customers the customer owns the output (OpenAI Services Agreement, section 4.1). Those of
+  customers the customer owns the output (OpenAI Services Agreement, section 4.1), but the output may not be used to
+  develop AI models that compete with the products and services of OpenAI (section 3.3(e)). These answers are
+  therefore not under CC BY 4.0: they are published for checks of the passports and for research, not for training
+  such models. Those of
   `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` were generated through the Gemini API: under
   the Gemini API Additional Terms of Service, Google won't claim ownership over generated content
   (section "Use of Generated Content"). Those of `baidu/ernie-5.5-flash-preview:free` were generated through the free

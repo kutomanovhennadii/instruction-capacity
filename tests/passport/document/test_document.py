@@ -546,6 +546,14 @@ def test_document_says_how_the_passport_was_made() -> None:
     assert "| License | the passport and the data: CC BY 4.0; the code: MIT |" in text
 
 
+def test_document_sets_the_answers_of_openai_apart_from_the_licence_of_the_data() -> None:
+    passport = _passport()
+    passport["conditions"] = {**passport["conditions"], "provider": "openai"}
+    text = render_passport(passport, PLAN)
+    assert "| License | the passport and the data: CC BY 4.0, except the answers of the model: " in text
+    assert "not to develop models that compete with OpenAI; the code: MIT |" in text
+
+
 def test_document_names_a_fact_that_was_not_recorded() -> None:
     passport = _passport()
     passport["conditions"] = {**passport["conditions"], "purchased": None, "tariff": None, "cost_usd": None}

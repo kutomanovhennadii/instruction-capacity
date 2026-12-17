@@ -36,7 +36,7 @@ a hub writes the log line of every call only.
 
 - the prompt goes as one user message without a system role: the prompt template is a protocol constant;
 - `GenParams.max_tokens` is sent as `max_completion_tokens`; `seed` only when set;
-- models of the gpt-5.4 family get `reasoning_effort = "none"`: capacity is measured without hidden reasoning;
+- models of the gpt-5.4 and gpt-5.6 families and gpt-6-luna get `reasoning_effort = "none"`: capacity is measured without hidden reasoning;
 - `usage.prompt_tokens` / `usage.completion_tokens` become `TokenUsage(prompt_tokens, response_tokens)`;
 - `content: null` (a refusal) gives `text = ""`: a bad answer is data, not an exception;
 - `raw` keeps the parsed response JSON for audit.
