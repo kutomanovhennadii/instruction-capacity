@@ -44,6 +44,37 @@ a model fails, not which model is better. The uncertainties of the numbers are i
 
 The numbers are those of release 0.2.8 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it.
 
+## Support the project
+
+Instruction Capacity (IEC) is an independent research project that I run on my own. Its goal is an open catalog of passports of language
+models, all studied under one protocol, so that their capabilities and limits can be compared objectively.
+
+An experimental study of one model takes roughly 50–300 million tokens. So far all the measurements have run on free API quotas, and the
+availability of these quotas limits the pace of the project.
+
+I will be grateful for any support that helps extend the catalog:
+
+- access to an API or unused token quotas;
+- computing resources for studying open-weight models;
+- funding for the experiments;
+- other kinds of help with the project.
+
+### A study of your model
+
+If your company develops a language model or uses one in its products, I am ready to study it free of charge. Each new model widens the
+comparison and has scientific value for the project.
+
+The experiments require access to the model. You will be the first to receive its passport, and the decision to publish the results is yours.
+
+All models are studied under one protocol, whatever the kind and the amount of support.
+
+### Contact
+
+Proposals to collaborate, to study a model or to support the project are welcome by email, at kutomanov.hennadii@gmail.com or
+hkutomanov@gmail.com, or in the Issues section of this repository.
+
+Please do not send API keys or passwords. We will agree separately on a safe way to provide access.
+
 <a name="article"></a>
 
 ## Articles
