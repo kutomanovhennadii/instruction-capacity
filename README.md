@@ -205,6 +205,25 @@ Intervals are 95%. The measurement of `gpt-4o-mini-2024-07-18` is the evidence b
 [empirical laws](docs/07-empirical-laws.md). The directory of every measurement holds the points, the description,
 the passport (`passport_data.json`, `passport.md`, `figures/`) and `passport.pdf` — the same passport as a PDF.
 
+### What each request carried
+
+Every request is one user message with the prompt of the task: no system text, no tools. The table gives what the adapter
+of each model sends. The `generation` field of a `measurement.json` lists the settings of the series (temperature 0,
+top-p 1, seed 20260907, the ceiling of the answer); it is the configuration, not always the request.
+
+| Model | Endpoint | Temperature · top-p | Seed | Reasoning | Ceiling of the answer, tokens |
+|---|---|---|---|---|--:|
+| `gpt-4o-mini-2024-07-18` | OpenAI Chat Completions | 0 · 1 | 20260907 | the model does not reason | 16,384 |
+| `gpt-4.1-mini-2025-04-14` | OpenAI Chat Completions | 0 · 1 | 20260907 | the model does not reason | 32,768 |
+| `gpt-5.4-nano-2026-03-17` | OpenAI Chat Completions | not sent: the gpt-5 family rejects both and sets them itself | 20260907 | `reasoning_effort: "none"` | 128,000 |
+| `gemini-3.5-flash-lite` | Google `generateContent` | 0 · 1 | 20260907 | `thinkingLevel: "minimal"`, the lowest level | 65,536 |
+| `gemini-3.1-flash-lite` | Google `generateContent` | 0 · 1 | 20260907 | `thinkingLevel: "minimal"`, the lowest level | 65,536 |
+| `baidu/ernie-5.5-flash-preview:free` | OpenRouter | 0 · 1 | 20260907 | `reasoning: {"effort": "none"}` | 921,600 |
+
+The ceiling of ERNIE is 90% of its context window. OpenAI describes the seed as best-effort determinism. A call that
+returned no answer is a point with the status `api_error`: it stays in the published points and is not counted among the
+answered points of the table above.
+
 Six passports of Nemotron models are published without their points in `passports/`. Their answers were generated through
 endpoints that NVIDIA serves, the free endpoints on OpenRouter and its API catalog, and the NVIDIA API Trial Terms of Service
 of these endpoints do not allow the generated content to be distributed, so these passports cannot be recomputed from
