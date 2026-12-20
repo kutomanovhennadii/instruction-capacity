@@ -23,7 +23,7 @@ three characteristics derived from these laws. All the models were measured unde
 **How to read the table.** The capacity and the point of 50% mark the boundary at which half of the results are wrong. A task that
 needs a correct answer has to be smaller, and the laws of the passport show by how much. Compare models within one column. The number
 of rules at the point of 50% cannot be compared with the capacity: the capacity adds up the contributions of all the rules of the
-list, while the point of 50% concerns the last word alone. This is why GPT-5.4 nano has the smallest capacity, 8.1 rules, and is
+list, while the point of 50% concerns the last word alone. This is why GPT-5.4 nano, whose capacity of 8.1 rules is the second smallest after that of Llama 3 8B Instruct, 5.6 rules, is
 still fifth of thirteen by the size of the task at the point of 50%, counting from the largest. The structure of the errors shows how
 a model fails, not which model is better. The uncertainties of the numbers are in the passport: click the name of a model to open it.
 
