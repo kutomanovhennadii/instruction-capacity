@@ -5,7 +5,7 @@ model replaces words in a text without meaning by a list of simple independent r
 every replacement. The load is the size and the composition of such a task: the length of the text, the number of rules, the share
 of words that must be replaced.
 
-The repository holds twelve passports of eleven models and the code that computes them. For the models of OpenAI, Google and Baidu all
+The repository holds thirteen passports of twelve models and the code that computes them. For the models of OpenAI, Google and Baidu all
 the answers are published as well: one command recomputes any of these passports, without calling the model.
 
 ## Model passports
@@ -24,7 +24,7 @@ three characteristics derived from these laws. All the models were measured unde
 needs a correct answer has to be smaller, and the laws of the passport show by how much. Compare models within one column. The number
 of rules at the point of 50% cannot be compared with the capacity: the capacity adds up the contributions of all the rules of the
 list, while the point of 50% concerns the last word alone. This is why GPT-5.4 nano has the smallest capacity, 8.1 rules, and is
-still fifth of twelve by the size of the task at the point of 50%, counting from the largest. The structure of the errors shows how
+still fifth of thirteen by the size of the task at the point of 50%, counting from the largest. The structure of the errors shows how
 a model fails, not which model is better. The uncertainties of the numbers are in the passport: click the name of a model to open it.
 
 | Model | Instruction capacity, rules | Point of 50%, words / rules | Structure of the errors, %: loss of synchronization / wrong replacement |
@@ -41,8 +41,9 @@ a model fails, not which model is better. The uncertainties of the numbers are i
 | [Nemotron 3.5 Lightning](passports/pilot_nemotron3_5_lightning_v43/passport.md) | 10.0 | 199 / 4 | 18 / 82 |
 | [Nemotron 3.5 Lightning, with reasoning](passports/pilot_nemotron3_5_lightning_reasoning_v74/passport.md) | 17.2 | 1,271 / 25 | 36 / 64 |
 | [Nemotron 3.5 Bolt E4B](passports/pilot_nemotron3_5_bolt_e4b_v82/passport.md) | 63.7 | 2,381 / 48 | 89 / 11 |
+| [Llama 3 8B Instruct](passports/pilot_llama3_8b_it_v84/passport.md) | 5.6 | 634 / 13 | 14 / 86 |
 
-The numbers are those of release 0.2.8 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it.
+The numbers are those of release 0.2.9 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it. Llama 3 8B Instruct is the 8-bit quantization Q8_0 of the model in the GGUF format, run on a GPU of Kaggle; its context window is 8,192 tokens.
 
 ## Support the project
 
@@ -87,7 +88,7 @@ Controlled Load.* arXiv:2610.36095, 2026. [arXiv page](https://arxiv.org/abs/261
 
 It introduces the instruction capacity and the method of measuring it.
 The article describes version 0.1.0 of the instrument; the tag `v0.1.0` of this repository
-reproduces its numbers, and [Version 0.2.8](#version-028) below says what this version changes.
+reproduces its numbers, and [Version 0.2.9](#version-029) below says what this version changes.
 
 H. Kutomanov. *Degradation of Language Models under Controlled Load: Synchronization, Rule Execution and Misfires on the
 Background.* arXiv:2611.27404, 2026. [arXiv page](https://arxiv.org/abs/2611.27404)
@@ -136,7 +137,7 @@ test, the size of a task of typical proportions at which the last word fails in 
 and what its errors consist of — form the **passport** of the model under measurement, together
 with the way the spread of difficulty between requests depends on the load.
 
-This repository is the public part of the instrument, version 0.2.8. With it you can
+This repository is the public part of the instrument, version 0.2.9. With it you can
 
 - recompute the passports of the published measurements from their points and check that the
   published files are intact and reproducible;
@@ -224,9 +225,10 @@ The ceiling of ERNIE is 90% of its context window. OpenAI describes the seed as 
 returned no answer is a point with the status `api_error`: it stays in the published points and is not counted among the
 answered points of the table above.
 
-Six passports of Nemotron models are published without their points in `passports/`. Their answers were generated through
+Seven passports are published without their points in `passports/`. Six of them are passports of Nemotron models. Their answers were generated through
 endpoints that NVIDIA serves, the free endpoints on OpenRouter and its API catalog, and the NVIDIA API Trial Terms of Service
-of these endpoints do not allow the generated content to be distributed, so these passports cannot be recomputed from
+of these endpoints do not allow the generated content to be distributed. The seventh is the passport of Llama 3 8B Instruct, built with Meta Llama 3: the Meta Llama 3 Community License
+does not say that the outputs of the model may be redistributed and forbids using them to improve any other large language model (section 1.b.v). These passports cannot be recomputed from
 published points.
 
 | Passport | Model | Points | Trials of `P_sync` · `H` · `F` | Instruction capacity of `H` at q = 0.5, rules: by law · binned |
@@ -237,6 +239,7 @@ published points.
 | [`pilot_nemotron3_5_super_vl_v61`](passports/pilot_nemotron3_5_super_vl_v61/passport.md) | `nvidia/nemotron-3.5-super-vl:free` | 6,066 | 87,360,050 · 12,558,466 · 72,834,908 | 88.6 (86.0–91.3) · 84.7 |
 | [`pilot_nemotron3_5_lightning_reasoning_v74`](passports/pilot_nemotron3_5_lightning_reasoning_v74/passport.md) | `nvidia/nemotron-3.5-lightning-30b-a3b` | 2,800 | 7,740,200 · 672,002 · 4,091,629 | 17.2 (14.2–20.8) · 14.8 |
 | [`pilot_nemotron3_5_bolt_e4b_v82`](passports/pilot_nemotron3_5_bolt_e4b_v82/passport.md) | `nvidia/nemotron-3.5-bolt-e4b` | 3,444 | 16,331,620 · 878,052 · 13,948,524 | 63.7 (40.6–100) · at least 64 |
+| [`pilot_llama3_8b_it_v84`](passports/pilot_llama3_8b_it_v84/passport.md) | `bartowski/Meta-Llama-3-8B-Instruct-GGUF/Meta-Llama-3-8B-Instruct-Q8_0.gguf` | 2,393 | 2,179,520 · 373,899 · 1,544,228 | 5.6 (4.5–6.9) · 3.3 |
 
 The model of `pilot_nemotron3_5_lightning_reasoning_v74` answered with its reasoning on and at most 18,000 tokens of
 reasoning a request. This is a condition of the measurement, and a comparison of this passport with the others keeps it in
@@ -289,11 +292,11 @@ A rebuild prints the hash of the vocabulary: it must equal the hash in
 `assets/vocab/<vocab_id>.reference.yaml`. The rebuild downloads the NLTK corpora and the tokenizer
 files on first use. A vocabulary read from the count of a Gemini model needs `GEMINI_API_KEY`.
 
-## Version 0.2.8
+## Version 0.2.9
 
-This is the second version of the instrument, release 0.2.8. The first, 0.1.0, is the version the
+This is the second version of the instrument, release 0.2.9. The first, 0.1.0, is the version the
 article describes; the tag `v0.1.0` of this repository holds it and reproduces the numbers of the
-article. Release 0.2.8 publishes the passport of Nemotron 3.5 Bolt E4B without its points and sets the
+article. Release 0.2.9 publishes the passport of Llama 3 8B Instruct without its points; the calculation of a passport is that of 0.2.8, which this release does not change. Release 0.2.8 published the passport of Nemotron 3.5 Bolt E4B without its points and set the
 answers generated through the OpenAI API apart from the licence of the rest of the data
 ([license](#license)); the calculation of a passport is that of 0.2.6, and the numbers of the other
 passports do not change ([changelog](CHANGELOG.md)). Release 0.2.7 published the measurements of
@@ -427,3 +430,6 @@ operations are marked `speed`; both are excluded by default.
   endpoints on OpenRouter and its API catalog, and the NVIDIA API Trial Terms of Service of these endpoints do not allow the
   generated content to be distributed (section 4.2). Their passports, which hold statistics of the answers and no answer, are
   in `passports/`.
+- The answers of Llama 3 8B Instruct are not published. The Meta Llama 3 Community License does not say that the outputs of the
+  model may be redistributed and forbids using them to improve any other large language model (section 1.b.v). Its passport,
+  which holds statistics of the answers and no answer, is in `passports/`. Built with Meta Llama 3.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.9
+
+**Measurements.** The passport of `pilot_llama3_8b_it_v84` of `bartowski/Meta-Llama-3-8B-Instruct-GGUF/Meta-Llama-3-8B-Instruct-Q8_0.gguf` (2,393 answered points) with the vocabulary
+`v1_intersection` is published in `passports/` without its points. The model is the 8-bit quantization Q8_0 of Meta Llama 3 8B Instruct
+in the GGUF format, run on a GPU of Kaggle; its context window is 8,192 tokens, and the longest text of the passport has 5,120 words.
+The points are not published: the Meta Llama 3 Community License does not say that the outputs of the model may be redistributed and
+forbids using them to improve any other large language model (section 1.b.v). The passport is computed by the code of 0.2.8, whose
+calculation this release does not change. Built with Meta Llama 3.
+
 ## 0.2.8
 
 **Measurements.** The passport of `pilot_nemotron3_5_bolt_e4b_v82` of `nvidia/nemotron-3.5-bolt-e4b` (3,444 answered points) with the
