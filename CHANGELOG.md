@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.10
+
+**Measurements.** The passport of `pilot_laguna_xs_2_1_v85` of `poolside/laguna-xs-2.1` (3,013 answered points) with the vocabulary
+`v1_laguna` is published in `passports/` without its points: the answers came from the API catalog of NVIDIA, whose NVIDIA API Trial
+Terms of Service do not allow the generated content to be distributed. The context window of the model is 262,144 tokens and the
+ceiling of an answer is 131,072 tokens; the longest text of the passport has 20,480 words, where the model loses the structure of the
+answer. The passport is computed by the code of 0.2.9, whose calculation this release does not change.
+
+**Vocabularies.** The vocabulary `v1_laguna`, single tokens of the tokenizer of `poolside/Laguna-XS-2.1` (1,916 words), is published
+next to the others with its build config in `config/vocab/`.
+
 ## 0.2.9
 
 **Measurements.** The passport of `pilot_llama3_8b_it_v84` of `bartowski/Meta-Llama-3-8B-Instruct-GGUF/Meta-Llama-3-8B-Instruct-Q8_0.gguf` (2,393 answered points) with the vocabulary

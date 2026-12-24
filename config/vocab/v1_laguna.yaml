@@ -1,0 +1,13 @@
+# Vocabulary of poolside/laguna-xs-2.1: single tokens by the file tokenizer.json of the open repository
+# poolside/Laguna-XS-2.1 (OpenMDW-1.1). That every word is one token for the model itself is checked on the model
+# by its prompt token counts.
+# Run: python scripts/build_vocab.py --config config/vocab/v1_laguna.yaml --assets-dir my_vocab
+
+vocab_id: "v1_laguna"
+source: "cmudict"
+max_syllables: 1
+ascii_lower_only: true
+
+tokenizer_specs:
+  - provider: hfjson
+    name: poolside/Laguna-XS-2.1

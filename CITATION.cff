@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Kutomanov
     given-names: Hennadii
-version: 0.2.9
+version: 0.2.10
 license: MIT
 repository-code: "https://github.com/kutomanovhennadii/instruction-capacity"
 keywords:
