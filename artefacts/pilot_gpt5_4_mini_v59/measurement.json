@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "model": {
+    "model_id": "gpt-5.4-mini-2026-03-17",
+    "provider": "openai",
+    "gen_params": {
+      "temperature": 0.0,
+      "max_tokens": 128000,
+      "top_p": 1.0,
+      "seed": 20260907
+    },
+    "tokenizer_name": "gpt-5-mini",
+    "context_window_tokens": 272000,
+    "response_ceiling_tokens": 128000
+  },
+  "protocol_version": "0.2",
+  "vocab_id": "v1_intersection",
+  "vocab_hash": "sha256:5a91097540bec6584f7ffc94bffb4e5a6a2a9087f28828fa44d7214ccfa75906",
+  "tariff": {
+    "input_usd_per_million": 0.75,
+    "output_usd_per_million": 4.5
+  },
+  "purchased": {
+    "first": "2026-10-28",
+    "last": "2026-12-25"
+  },
+  "files": {
+    "points-001.jsonl.gz": "cb95c3b28f9ec299f3725b01128edb350f5d394a950648f73d409d171760c9bb",
+    "points-002.jsonl.gz": "f64ba53b6de8777ea42964d823dc549770e9d617712237f9660505a4e823b8ff",
+    "points-003.jsonl.gz": "484d232c5641ee63a5ed49433e22af223618806609865672547d8f5d5976cbb7",
+    "points-004.jsonl.gz": "94c0d4a66bb58966cc858445dfb04d4c41a7c719bdfb7d20a91436731cee5508",
+    "points-005.jsonl.gz": "cd6eb625289b538c1e400b5ac893716d0f8017475fd922890aaea33e84c7ec18",
+    "points-006.jsonl.gz": "cfe17bf0409cefa9039821be68c1a2e45be11a6d8de03e35188644520c677700",
+    "points-007.jsonl.gz": "d45db48989e84f1ca9b3985ce372855137e695485611b3b3e744168a21c21e49",
+    "points-008.jsonl.gz": "438cb7c6c70396ad65c27c72f1f0d06aa904c2630d93928d399e0bbfdd5bc990"
+  }
+}

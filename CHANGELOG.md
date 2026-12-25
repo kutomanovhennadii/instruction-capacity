@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.11
+
+**Measurements.** The measurement `pilot_gpt5_4_mini_v59` of `gpt-5.4-mini-2026-03-17` (4,422 answered points of 4,570) with the vocabulary
+`v1_intersection` is published in `artefacts/` with its points, which are split into eight files `points-001.jsonl.gz` … `points-008.jsonl.gz`
+to stay under the size limit of a file on GitHub; `measurement.json` lists their checksums. The context window of the model is 272,000
+tokens and the ceiling of an answer is 128,000 tokens; the longest text of the passport has 81,920 words. The answers came through the
+OpenAI API, so their terms are those of the other OpenAI measurements ([license](README.md#license)). The passport is computed by the
+code of 0.2.10, whose calculation this release does not change.
+
 ## 0.2.10
 
 **Measurements.** The passport of `pilot_laguna_xs_2_1_v85` of `poolside/laguna-xs-2.1` (3,013 answered points) with the vocabulary

@@ -5,7 +5,7 @@ model replaces words in a text without meaning by a list of simple independent r
 every replacement. The load is the size and the composition of such a task: the length of the text, the number of rules, the share
 of words that must be replaced.
 
-The repository holds fourteen passports of thirteen models and the code that computes them. For the models of OpenAI, Google and Baidu all
+The repository holds fifteen passports of fourteen models and the code that computes them. For the models of OpenAI, Google and Baidu all
 the answers are published as well: one command recomputes any of these passports, without calling the model.
 
 ## Model passports
@@ -24,7 +24,7 @@ three characteristics derived from these laws. All the models were measured unde
 needs a correct answer has to be smaller, and the laws of the passport show by how much. Compare models within one column. The number
 of rules at the point of 50% cannot be compared with the capacity: the capacity adds up the contributions of all the rules of the
 list, while the point of 50% concerns the last word alone. This is why GPT-5.4 nano, whose capacity of 8.1 rules is the second smallest after that of Llama 3 8B Instruct, 5.6 rules, is
-still fifth of fourteen by the size of the task at the point of 50%, counting from the largest. The structure of the errors shows how
+still sixth of fifteen by the size of the task at the point of 50%, counting from the largest. The structure of the errors shows how
 a model fails, not which model is better. The uncertainties of the numbers are in the passport: click the name of a model to open it.
 
 | Model | Instruction capacity, rules | Point of 50%, words / rules | Structure of the errors, %: loss of synchronization / wrong replacement |
@@ -32,6 +32,7 @@ a model fails, not which model is better. The uncertainties of the numbers are i
 | [GPT-4o mini](artefacts/pilot_gpt4o_mini_v55/passport.md) | 36.6 | 1,078 / 22 | 93 / 7 |
 | [GPT-4.1 mini](artefacts/pilot_gpt4_1_mini_v56/passport.md) | 24.8 | 2,688 / 54 | 98 / 2 |
 | [GPT-5.4 nano](artefacts/pilot_gpt5_4_nano_v51/passport.md) | 8.1 | 2,543 / 51 | 13 / 87 |
+| [GPT-5.4 mini](artefacts/pilot_gpt5_4_mini_v59/passport.md) | 32.4 | 4,068 / 81 | 94 / 6 |
 | [Gemini 3.1 Flash Lite](artefacts/pilot_gemini3_1_flash_lite_v57/passport.md) | 20.1 | 3,097 / 62 | 82 / 18 |
 | [Gemini 3.5 Flash Lite](artefacts/pilot_gemini3_5_flash_lite_v58/passport.md) | 14.4 | 560 / 11 | 1 / 99 |
 | [ERNIE 5.5 Flash Preview](artefacts/pilot_ernie_5_5_flash_preview_v70/passport.md) | 37.5 | 12,343 / 247 | 26 / 74 |
@@ -44,7 +45,7 @@ a model fails, not which model is better. The uncertainties of the numbers are i
 | [Llama 3 8B Instruct](passports/pilot_llama3_8b_it_v84/passport.md) | 5.6 | 634 / 13 | 14 / 86 |
 | [Laguna XS 2.1](passports/pilot_laguna_xs_2_1_v85/passport.md) | 10.9 | 1,677 / 34 | 13 / 87 |
 
-The numbers are those of release 0.2.10 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it. Llama 3 8B Instruct is the 8-bit quantization Q8_0 of the model in the GGUF format, run on a GPU of Kaggle; its context window is 8,192 tokens. Laguna XS 2.1 of Poolside has a context window of 262,144 tokens; the longest text of its passport has 20,480 words, where the model loses the structure of the answer.
+The numbers are those of release 0.2.11 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it. Llama 3 8B Instruct is the 8-bit quantization Q8_0 of the model in the GGUF format, run on a GPU of Kaggle; its context window is 8,192 tokens. Laguna XS 2.1 of Poolside has a context window of 262,144 tokens; the longest text of its passport has 20,480 words, where the model loses the structure of the answer. GPT-5.4 mini of OpenAI has a context window of 272,000 tokens; the longest text of its passport has 81,920 words.
 
 ## Support the project
 
@@ -89,7 +90,7 @@ Controlled Load.* arXiv:2610.36095, 2026. [arXiv page](https://arxiv.org/abs/261
 
 It introduces the instruction capacity and the method of measuring it.
 The article describes version 0.1.0 of the instrument; the tag `v0.1.0` of this repository
-reproduces its numbers, and [Version 0.2.10](#version-0210) below says what this version changes.
+reproduces its numbers, and [Version 0.2.11](#version-0211) below says what this version changes.
 
 H. Kutomanov. *Degradation of Language Models under Controlled Load: Synchronization, Rule Execution and Misfires on the
 Background.* arXiv:2611.27404, 2026. [arXiv page](https://arxiv.org/abs/2611.27404)
@@ -138,7 +139,7 @@ test, the size of a task of typical proportions at which the last word fails in 
 and what its errors consist of — form the **passport** of the model under measurement, together
 with the way the spread of difficulty between requests depends on the load.
 
-This repository is the public part of the instrument, version 0.2.10. With it you can
+This repository is the public part of the instrument, version 0.2.11. With it you can
 
 - recompute the passports of the published measurements from their points and check that the
   published files are intact and reproducible;
@@ -201,6 +202,7 @@ the capacities and the document from it in seconds, for instance after a change 
 | [`pilot_gemini3_1_flash_lite_v57`](artefacts/pilot_gemini3_1_flash_lite_v57/passport.md) | `gemini-3.1-flash-lite` | 5,336 | 49,493,180 · 4,320,726 · 25,717,845 | 20.1 (16.6–24.5) · 16.4 |
 | [`pilot_gpt4_1_mini_v56`](artefacts/pilot_gpt4_1_mini_v56/passport.md) | `gpt-4.1-mini-2025-04-14` | 6,961 | 48,872,410 · 3,834,716 · 37,034,621 | 24.8 (22.8–27.0) · 22.0 |
 | [`pilot_gpt5_4_nano_v51`](artefacts/pilot_gpt5_4_nano_v51/passport.md) | `gpt-5.4-nano-2026-03-17` | 5,633 | 77,492,890 · 6,416,234 · 27,779,001 | 8.1 (7.5–8.8) · 8.1 |
+| [`pilot_gpt5_4_mini_v59`](artefacts/pilot_gpt5_4_mini_v59/passport.md) | `gpt-5.4-mini-2026-03-17` | 4,422 | 75,038,620 · 3,579,363 · 61,774,452 | 32.4 (26.1–40.3) · 25.2 |
 | [`pilot_ernie_5_5_flash_preview_v70`](artefacts/pilot_ernie_5_5_flash_preview_v70/passport.md) | `baidu/ernie-5.5-flash-preview:free` | 4,113 | 85,723,560 · 8,345,568 · 55,011,896 | 37.5 (32.4–43.5) · 35.9 |
 
 Intervals are 95%. The measurement of `gpt-4o-mini-2024-07-18` is the evidence base of the
@@ -218,6 +220,7 @@ top-p 1, seed 20260907, the ceiling of the answer); it is the configuration, not
 | `gpt-4o-mini-2024-07-18` | OpenAI Chat Completions | 0 · 1 | 20260907 | the model does not reason | 16,384 |
 | `gpt-4.1-mini-2025-04-14` | OpenAI Chat Completions | 0 · 1 | 20260907 | the model does not reason | 32,768 |
 | `gpt-5.4-nano-2026-03-17` | OpenAI Chat Completions | not sent: the gpt-5 family rejects both and sets them itself | 20260907 | `reasoning_effort: "none"` | 128,000 |
+| `gpt-5.4-mini-2026-03-17` | OpenAI Chat Completions | not sent: the gpt-5 family rejects both and sets them itself | 20260907 | `reasoning_effort: "none"` | 128,000 |
 | `gemini-3.5-flash-lite` | Google `generateContent` | 0 · 1 | 20260907 | `thinkingLevel: "minimal"`, the lowest level | 65,536 |
 | `gemini-3.1-flash-lite` | Google `generateContent` | 0 · 1 | 20260907 | `thinkingLevel: "minimal"`, the lowest level | 65,536 |
 | `baidu/ernie-5.5-flash-preview:free` | OpenRouter | 0 · 1 | 20260907 | `reasoning: {"effort": "none"}` | 921,600 |
@@ -294,11 +297,11 @@ A rebuild prints the hash of the vocabulary: it must equal the hash in
 `assets/vocab/<vocab_id>.reference.yaml`. The rebuild downloads the NLTK corpora and the tokenizer
 files on first use. A vocabulary read from the count of a Gemini model needs `GEMINI_API_KEY`.
 
-## Version 0.2.10
+## Version 0.2.11
 
-This is the second version of the instrument, release 0.2.10. The first, 0.1.0, is the version the
+This is the second version of the instrument, release 0.2.11. The first, 0.1.0, is the version the
 article describes; the tag `v0.1.0` of this repository holds it and reproduces the numbers of the
-article. Release 0.2.10 publishes the passport of Laguna XS 2.1 without its points; the calculation of a passport is that of 0.2.9, which this release does not change. Release 0.2.9 publishes the passport of Llama 3 8B Instruct without its points; the calculation of a passport is that of 0.2.8, which this release does not change. Release 0.2.8 published the passport of Nemotron 3.5 Bolt E4B without its points and set the
+article. Release 0.2.11 publishes the measurement of GPT-5.4 mini with its points; the calculation of a passport is that of 0.2.10, which this release does not change. Release 0.2.10 publishes the passport of Laguna XS 2.1 without its points; the calculation of a passport is that of 0.2.9, which this release does not change. Release 0.2.9 publishes the passport of Llama 3 8B Instruct without its points; the calculation of a passport is that of 0.2.8, which this release does not change. Release 0.2.8 published the passport of Nemotron 3.5 Bolt E4B without its points and set the
 answers generated through the OpenAI API apart from the licence of the rest of the data
 ([license](#license)); the calculation of a passport is that of 0.2.6, and the numbers of the other
 passports do not change ([changelog](CHANGELOG.md)). Release 0.2.7 published the measurements of
@@ -418,7 +421,7 @@ operations are marked `speed`; both are excluded by default.
   in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The corpora are not redistributed: the
   build code downloads them through NLTK.
 - The model answers in `artefacts/` are published here as part of the data. Those of
-  `gpt-4o-mini-2024-07-18`, `gpt-4.1-mini-2025-04-14` and `gpt-5.4-nano-2026-03-17` were generated through the OpenAI API: under OpenAI's terms for API
+  `gpt-4o-mini-2024-07-18`, `gpt-4.1-mini-2025-04-14`, `gpt-5.4-nano-2026-03-17` and `gpt-5.4-mini-2026-03-17` were generated through the OpenAI API: under OpenAI's terms for API
   customers the customer owns the output (OpenAI Services Agreement, section 4.1), but the output may not be used to
   develop AI models that compete with the products and services of OpenAI (section 3.3(e)). These answers are
   therefore not under CC BY 4.0: they are published for checks of the passports and for research, not for training
