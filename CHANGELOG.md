@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.13
+
+**Measurements.** The passport of `pilot_qwen4_35b_a3b_v86` of `qwen/qwen4-35b-a3b` (5,144 answered points of 5,164) with the vocabulary
+`v1_qwen4` is published in `passports/` without its points: the answers came from the API catalog of NVIDIA, whose NVIDIA API Trial
+Terms of Service do not allow the generated content to be distributed. The model answered without reasoning. The context window of
+the model is 1,048,576 tokens and the ceiling of an answer is 524,288 tokens; the longest text of the passport has 327,680 words.
+The passport is computed by the code of 0.2.12, whose calculation this release does not change.
+
+**Vocabularies.** The vocabulary `v1_qwen4`, the words of `v1_intersection` that are single tokens of the tokenizer of Qwen 4, without 54 obscene and offensive words that the model refuses to repeat, is published next to the
+others with its build config in `config/vocab/`.
+
 ## 0.2.12
 
 **Measurements.** The passport of `pilot_gpt4o_v42` of `gpt-4o-2024-08-06` (4,041 answered points of 4,083) with the vocabulary

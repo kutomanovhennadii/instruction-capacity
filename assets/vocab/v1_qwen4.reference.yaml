@@ -1,0 +1,92 @@
+# Reference of the vocabulary version, written by scripts/build_vocab.py right
+# after the build. A changed vocabulary is a new version with a new vocab_id.
+# Check: python scripts/verify_vocab.py --vocab-id <vocab_id>
+
+format_version: 1
+vocab_id: v1_qwen4
+built_at: '2026-12-17'
+hash: sha256:21a130ccf4452d812abc6a051281e79a6ca20c3631557185bd239e3b1e8e84df
+size: 2166
+source: cmudict_monosyllabic_singular_nouns
+tokenizer_names:
+- tiktoken/gpt-4o
+- tiktoken/gpt-3.5-turbo
+- tiktoken/gpt-4o-mini
+- hf/Qwen/Qwen2.5-0.5B
+- hfjson/lmstudio-community/Qwen4-35B-A3B-MLX-8bit
+build_params:
+  max_syllables: 1
+  ascii_lower_only: true
+  excluded_words:
+  - babe
+  - bitch
+  - boob
+  - bra
+  - breast
+  - bum
+  - bust
+  - butt
+  - chick
+  - cock
+  - crap
+  - cum
+  - cunt
+  - damn
+  - damned
+  - dick
+  - douche
+  - fart
+  - frau
+  - fuck
+  - gay
+  - hell
+  - hoe
+  - hun
+  - jap
+  - jerk
+  - jew
+  - knob
+  - loin
+  - lust
+  - nip
+  - nude
+  - pee
+  - pimp
+  - piss
+  - poop
+  - porn
+  - prick
+  - queer
+  - rape
+  - screw
+  - sex
+  - shit
+  - slag
+  - slave
+  - slut
+  - sperm
+  - stud
+  - suck
+  - tart
+  - tease
+  - thigh
+  - tit
+  - womb
+code_constants:
+  min_word_length: 3
+  probe_prefix: ' '
+funnel:
+  candidates: 3581
+  intersection: 2166
+per_tokenizer:
+  tiktoken/gpt-4o: 2536
+  tiktoken/gpt-3.5-turbo: 2250
+  tiktoken/gpt-4o-mini: 2536
+  hf/Qwen/Qwen2.5-0.5B: 2252
+  hfjson/lmstudio-community/Qwen4-35B-A3B-MLX-8bit: 2363
+provenance:
+  python: 3.11.2
+  nltk: 3.10.0
+  tiktoken: 0.13.0
+  transformers: 4.57.6
+  tokenizers: 0.22.2

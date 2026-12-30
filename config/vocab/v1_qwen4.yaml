@@ -1,0 +1,29 @@
+# Vocabulary of qwen/qwen4-35b-a3b: v1_intersection without 54 obscene and offensive words. The model refuses some
+# tasks because of them, and the instrument measures load, not the meaning of words. Single tokens are checked by the
+# tokenizers of v1_intersection and by the file tokenizer.json of lmstudio-community/Qwen4-35B-A3B-MLX-8bit: its
+# vocabulary and merges are those of tokenizer-compat/tokenizer.json of Qwen/Qwen4-35B-A3B, which has no such file in its root.
+# Run: python scripts/build_vocab.py --config config/vocab/v1_qwen4.yaml --assets-dir my_vocab
+
+vocab_id: "v1_qwen4"
+source: "cmudict"
+max_syllables: 1
+ascii_lower_only: true
+
+excluded_words: [
+  babe, bitch, boob, bra, breast, bum, bust, butt, chick, cock, crap, cum, cunt, damn, damned,
+  dick, douche, fart, frau, fuck, gay, hell, hoe, hun, jap, jerk, jew, knob, loin, lust, nip,
+  nude, pee, pimp, piss, poop, porn, prick, queer, rape, screw, sex, shit, slag, slave, slut,
+  sperm, stud, suck, tart, tease, thigh, tit, womb
+]
+
+tokenizer_specs:
+  - provider: tiktoken
+    name: gpt-4o
+  - provider: tiktoken
+    name: gpt-3.5-turbo
+  - provider: tiktoken
+    name: gpt-4o-mini
+  - provider: hf
+    name: Qwen/Qwen2.5-0.5B
+  - provider: hfjson
+    name: lmstudio-community/Qwen4-35B-A3B-MLX-8bit
