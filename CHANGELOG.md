@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.12
+
+**Measurements.** The passport of `pilot_gpt4o_v42` of `gpt-4o-2024-08-06` (4,041 answered points of 4,083) with the vocabulary
+`v1_intersection` is published in `passports/` without its points, although the terms of OpenAI allow them: the fit of the instruction
+capacity `H` of this model is not determined by the data. Its likelihood is the same to three decimals for several values of the shape
+parameter of the law, and the value that the optimizer returns depends on the number of BLAS threads, so a recomputation from the points
+would not reproduce the numbers of the passport that lie beyond the measured loads. The point of 50% does not depend on it. The points
+will be published when the calculation is made reproducible. The context window of the model is 128,000 tokens and the ceiling of an
+answer is 16,384 tokens; the longest text of the passport has 10,240 words, the largest text whose answer the model can write. The
+passport is computed by the code of 0.2.11, whose calculation this release does not change.
+
 ## 0.2.11
 
 **Measurements.** The measurement `pilot_gpt5_4_mini_v59` of `gpt-5.4-mini-2026-03-17` (4,422 answered points of 4,570) with the vocabulary
