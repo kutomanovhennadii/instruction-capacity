@@ -22,10 +22,14 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from iec.infrastructure.exceptions import IECError
-from iec.passport.laws.forms.law_assignment import build_law_assignment, load_law_assignment_config
-from iec.passport.passport_data import calculation_pool
-from iec.passport.verify import VerificationReport, verify_measurement
+# OpenBLAS reads the number of its threads when numpy loads, so it is set before the first import of the package.
+# One thread gives the same numbers on every run; a number set from outside is kept.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+from iec.infrastructure.exceptions import IECError  # noqa: E402
+from iec.passport.laws.forms.law_assignment import build_law_assignment, load_law_assignment_config  # noqa: E402
+from iec.passport.passport_data import calculation_pool  # noqa: E402
+from iec.passport.verify import VerificationReport, verify_measurement  # noqa: E402
 
 DEFAULT_VOCAB_DIR = Path(__file__).resolve().parents[1] / "assets" / "vocab"
 DEFAULT_LAWS = Path(__file__).resolve().parents[1] / "config" / "passport_laws.yaml"

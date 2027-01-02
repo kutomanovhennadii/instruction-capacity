@@ -31,6 +31,11 @@ MAIN_COLUMNS = (
 NOT_DETERMINED = "not determined"
 #: The mark of a number that continues its law beyond the measured loads.
 CONTINUATION_MARK = r"\*"
+#: The note to the mark: how the number is obtained. The single thread is set by the commands that build and verify a passport.
+CONTINUATION_NOTE = (
+    "The number is obtained by extrapolation of the law. The matrix computations are performed with the BLAS library "
+    "in a single thread."
+)
 #: What the capacities of a quantity are, in its section.
 MEANINGS: Mapping[str, str] = {
     "P_sync": (
@@ -104,7 +109,7 @@ def main_capacities_lines(passport: Mapping[str, Any]) -> list[str]:
     ]
     notes: list[str] = []
     if continued:
-        notes.append(f"{CONTINUATION_MARK} The number continues its law beyond the measured loads.")
+        notes.append(f"{CONTINUATION_MARK} {CONTINUATION_NOTE}")
     if wide:
         notes.append(
             "An error larger than the number means that the capacity is known only roughly; its 95% interval stands in the "

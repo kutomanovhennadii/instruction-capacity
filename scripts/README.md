@@ -12,8 +12,8 @@ printed in the first article and stay.
 | `measure_point.py` | measures one point: builds the task, calls the model, aligns the answer, appends the record and prints the counts of its trials |
 | `build_vocab.py` | builds a vocabulary from its config, saves it as a new version and writes the reference of the version |
 | `verify_vocab.py` | checks a vocabulary file against the reference of its version |
-| `verify.py` | verifies a published measurement: the checksums of its files, the vocabulary, the tasks rebuilt from their seeds and the passport recomputed with the forms of the laws of `--laws`, in a pool of `--workers` processes (by default one per processor) |
-| `build_passport.py` | builds the passport of a published measurement: `passport_data.json`, `passport.md` and the figures, with the forms of the laws of `--laws` and the plan of the figures of `--figures`, in a pool of `--workers` processes (by default one per processor) |
+| `verify.py` | verifies a published measurement: the checksums of its files, the vocabulary, the tasks rebuilt from their seeds and the passport recomputed with the forms of the laws of `--laws`, in a pool of `--workers` processes (by default one per processor); the matrices are computed in one thread of BLAS, unless `OPENBLAS_NUM_THREADS` is set outside |
+| `build_passport.py` | builds the passport of a published measurement: `passport_data.json`, `passport.md` and the figures, with the forms of the laws of `--laws` and the plan of the figures of `--figures`, in a pool of `--workers` processes (by default one per processor); the matrices are computed in one thread of BLAS, unless `OPENBLAS_NUM_THREADS` is set outside |
 
 ```bash
 python scripts/measure_point.py --provider mock --model mock-model --max-tokens 4096 --D 16 --n 5 --m 8 --seed-rules 1 --seed-text 2 --out my_points.jsonl

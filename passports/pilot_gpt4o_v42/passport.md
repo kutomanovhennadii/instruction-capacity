@@ -31,7 +31,7 @@ The instruction capacity is how many rules the model holds: at this number of ru
 | Replacements: a rule word is replaced correctly | 395 ± 981 \* | 63,987 ± 49,150 \* |
 | Background: no false replacements | 42,313 ± 52,841 \* | (2.1 ± 12.0)·10¹⁰ \* |
 
-\* The number continues its law beyond the measured loads. An error larger than the number means that the capacity is known only roughly; its 95% interval stands in the section of the quantity.
+\* The number is obtained by extrapolation of the law. The matrix computations are performed with the BLAS library in a single thread. An error larger than the number means that the capacity is known only roughly; its 95% interval stands in the section of the quantity.
 
 ## The standard stress test
 

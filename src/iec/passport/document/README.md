@@ -24,7 +24,7 @@ The part that a user reads comes first; the part that a specialist checks comes 
 1. **How this passport was made** - the model, the days of the purchase and of the build, the points, the tokens, the cost, the
    trials, the generation, the protocol, the vocabulary, the licence.
 2. **The main capacities** - one table: the instruction and the fatigue capacity of the three quantities by the laws, each with its
-   error, a star at a continuation of the law; a capacity that the laws do not give is not determined.
+   error, a star at a continuation of the law and a note how such a number is obtained; a capacity that the laws do not give is not determined.
 3. **The standard stress test** - the numbers of the test at its point as two tables and how the test is defined, or the status of
    a test without a point; a passport without the section `stress_test` has no such part.
 4. **The formula** - the formula of the three quantities, the zero point and the level 0.5 of the capacities.

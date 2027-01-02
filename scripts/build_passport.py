@@ -33,13 +33,17 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from iec.infrastructure.exceptions import IECError
-from iec.passport.document.charts.figure_plan import load_figure_plan
-from iec.passport.document.renderer import write_documents
-from iec.passport.fit_store import read_passport_fits, write_passport_fits
-from iec.passport.laws.forms.law_assignment import build_law_assignment, load_law_assignment_config
-from iec.passport.measurement_files import BUILT_KEY, read_description, read_points, write_passport_data
-from iec.passport.passport_data import (
+# OpenBLAS reads the number of its threads when numpy loads, so it is set before the first import of the package.
+# One thread gives the same numbers on every run; a number set from outside is kept.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+from iec.infrastructure.exceptions import IECError  # noqa: E402
+from iec.passport.document.charts.figure_plan import load_figure_plan  # noqa: E402
+from iec.passport.document.renderer import write_documents  # noqa: E402
+from iec.passport.fit_store import read_passport_fits, write_passport_fits  # noqa: E402
+from iec.passport.laws.forms.law_assignment import build_law_assignment, load_law_assignment_config  # noqa: E402
+from iec.passport.measurement_files import BUILT_KEY, read_description, read_points, write_passport_data  # noqa: E402
+from iec.passport.passport_data import (  # noqa: E402
     build_facts,
     calculation_pool,
     measurement_trials,

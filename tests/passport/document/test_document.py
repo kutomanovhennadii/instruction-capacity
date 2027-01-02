@@ -571,7 +571,7 @@ def test_document_gives_the_main_capacities_with_their_errors() -> None:
     assert r"| Synchronization: a word stands on its place | not determined | 14,000 ± 7,000 \* |" in main
     assert "| Replacements: a rule word is replaced correctly | 32.0 ± 16.0 | not determined |" in main
     assert r"| Background: no false replacements | 670,000 ± 900,000 \* | 520,000 ± 260,000 \* |" in main
-    assert "The number continues its law beyond the measured loads." in main
+    assert "The number is obtained by extrapolation of the law." in main
     assert "An error larger than the number means that the capacity is known only roughly" in main
     # Without a number past the measured loads and without a wide one there is nothing to note.
     assert main_cell({"status": "beyond_range", "value": None}) == "more than 10¹²"

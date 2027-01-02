@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.14
+
+**Passport.** The note to the star in the table of the main capacities says how the number is obtained: by extrapolation of the law, with
+the matrix computations performed with the BLAS library in a single thread. The passport of `pilot_gpt4o_v42` is published with this note;
+its numbers and figures are the same. The other published passports keep their text.
+
+**Commands.** `scripts/build_passport.py` and `scripts/verify.py` set one thread of BLAS, unless `OPENBLAS_NUM_THREADS` is set outside, so that
+a passport is computed under the same condition on every machine. The laws and the formulas do not change.
+
 ## 0.2.13
 
 **Measurements.** The passport of `pilot_qwen4_35b_a3b_v86` of `qwen/qwen4-35b-a3b` (5,144 answered points of 5,164) with the vocabulary

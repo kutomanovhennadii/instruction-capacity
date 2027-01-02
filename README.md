@@ -47,7 +47,7 @@ a model fails, not which model is better. The uncertainties of the numbers are i
 | [Laguna XS 2.1](passports/pilot_laguna_xs_2_1_v85/passport.md) | 10.9 | 1,677 / 34 | 13 / 87 |
 | [Qwen 4 35B A3B](passports/pilot_qwen4_35b_a3b_v86/passport.md) | 18.3 | 8,517 / 170 | 49 / 51 |
 
-The numbers are those of release 0.2.13 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it. Llama 3 8B Instruct is the 8-bit quantization Q8_0 of the model in the GGUF format, run on a GPU of Kaggle; its context window is 8,192 tokens. Laguna XS 2.1 of Poolside has a context window of 262,144 tokens; the longest text of its passport has 20,480 words, where the model loses the structure of the answer. GPT-5.4 mini of OpenAI has a context window of 272,000 tokens; the longest text of its passport has 81,920 words. GPT-4o is the version `gpt-4o-2024-08-06` with a context window of 128,000 tokens and an answer of at most 16,384 tokens, so the longest text of its passport has 10,240 words, the largest text whose answer the model can write; its capacity of 395 rules continues the law beyond the measured loads, with an interval from 33 to 4,747 rules, and the point of 50% is the number to compare. Qwen 4 35B A3B of Alibaba answered without reasoning; it has a context window of 1,048,576 tokens and an answer of at most 524,288 tokens, and the longest text of its passport has 327,680 words; the model loses the place of a word in the answer at about 40,000 words.
+The numbers are those of release 0.2.14 of this repository. Nemotron 3.5 Lightning has two passports, without reasoning and with it. Llama 3 8B Instruct is the 8-bit quantization Q8_0 of the model in the GGUF format, run on a GPU of Kaggle; its context window is 8,192 tokens. Laguna XS 2.1 of Poolside has a context window of 262,144 tokens; the longest text of its passport has 20,480 words, where the model loses the structure of the answer. GPT-5.4 mini of OpenAI has a context window of 272,000 tokens; the longest text of its passport has 81,920 words. GPT-4o is the version `gpt-4o-2024-08-06` with a context window of 128,000 tokens and an answer of at most 16,384 tokens, so the longest text of its passport has 10,240 words, the largest text whose answer the model can write; its capacity of 395 rules continues the law beyond the measured loads, with an interval from 33 to 4,747 rules, and the point of 50% is the number to compare. Qwen 4 35B A3B of Alibaba answered without reasoning; it has a context window of 1,048,576 tokens and an answer of at most 524,288 tokens, and the longest text of its passport has 327,680 words; the model loses the place of a word in the answer at about 40,000 words.
 
 ## Support the project
 
@@ -92,7 +92,7 @@ Controlled Load.* arXiv:2610.36095, 2026. [arXiv page](https://arxiv.org/abs/261
 
 It introduces the instruction capacity and the method of measuring it.
 The article describes version 0.1.0 of the instrument; the tag `v0.1.0` of this repository
-reproduces its numbers, and [Version 0.2.13](#version-0213) below says what this version changes.
+reproduces its numbers, and [Version 0.2.14](#version-0214) below says what this version changes.
 
 H. Kutomanov. *Degradation of Language Models under Controlled Load: Synchronization, Rule Execution and Misfires on the
 Background.* arXiv:2611.27404, 2026. [arXiv page](https://arxiv.org/abs/2611.27404)
@@ -141,7 +141,7 @@ test, the size of a task of typical proportions at which the last word fails in 
 and what its errors consist of — form the **passport** of the model under measurement, together
 with the way the spread of difficulty between requests depends on the load.
 
-This repository is the public part of the instrument, version 0.2.13. With it you can
+This repository is the public part of the instrument, version 0.2.14. With it you can
 
 - recompute the passports of the published measurements from their points and check that the
   published files are intact and reproducible;
@@ -234,7 +234,7 @@ answered points of the table above.
 Ten passports are published without their points in `passports/`. Eight of them are passports of models whose answers were generated through
 endpoints that NVIDIA serves, the free endpoints on OpenRouter and its API catalog, and the NVIDIA API Trial Terms of Service
 of these endpoints do not allow the generated content to be distributed; six of them are passports of Nemotron models, one is the passport of Laguna XS 2.1 of Poolside and one is the passport of Qwen 4 35B A3B of Alibaba. The ninth is the passport of Llama 3 8B Instruct, built with Meta Llama 3: the Meta Llama 3 Community License
-does not say that the outputs of the model may be redistributed and forbids using them to improve any other large language model (section 1.b.v). The tenth is the passport of GPT-4o of OpenAI, whose answers may be published: its points stay unpublished for now, because the fit of the instruction capacity `H` of this model is not determined by the data. The likelihood of the fit is the same to three decimals for several values of the shape parameter of the law, and the value that the optimizer returns depends on the number of BLAS threads (38.5 with two or four threads, 39.9 with one, 49.9 with eight), so that a recomputation from the points would not reproduce the numbers of the passport that lie beyond the measured loads. The point of 50% does not depend on it (62.4–62.5 rules). The points will follow when the calculation is made reproducible. These passports cannot be recomputed from
+does not say that the outputs of the model may be redistributed and forbids using them to improve any other large language model (section 1.b.v). The tenth is the passport of GPT-4o of OpenAI, whose answers may be published: its points are not published yet. These passports cannot be recomputed from
 published points.
 
 | Passport | Model | Points | Trials of `P_sync` · `H` · `F` | Instruction capacity of `H` at q = 0.5, rules: by law · binned |
@@ -301,11 +301,11 @@ A rebuild prints the hash of the vocabulary: it must equal the hash in
 `assets/vocab/<vocab_id>.reference.yaml`. The rebuild downloads the NLTK corpora and the tokenizer
 files on first use. A vocabulary read from the count of a Gemini model needs `GEMINI_API_KEY`.
 
-## Version 0.2.13
+## Version 0.2.14
 
-This is the second version of the instrument, release 0.2.13. The first, 0.1.0, is the version the
+This is the second version of the instrument, release 0.2.14. The first, 0.1.0, is the version the
 article describes; the tag `v0.1.0` of this repository holds it and reproduces the numbers of the
-article. Release 0.2.13 publishes the passport of Qwen 4 35B A3B without its points; the calculation of a passport is that of 0.2.12, which this release does not change. Release 0.2.12 publishes the passport of GPT-4o without its points, for the reason given with the table of the passports without points; the calculation of a passport is that of 0.2.11, which this release does not change. Release 0.2.11 publishes the measurement of GPT-5.4 mini with its points; the calculation of a passport is that of 0.2.10, which this release does not change. Release 0.2.10 publishes the passport of Laguna XS 2.1 without its points; the calculation of a passport is that of 0.2.9, which this release does not change. Release 0.2.9 publishes the passport of Llama 3 8B Instruct without its points; the calculation of a passport is that of 0.2.8, which this release does not change. Release 0.2.8 published the passport of Nemotron 3.5 Bolt E4B without its points and set the
+article. Release 0.2.14 states in the passport of GPT-4o how the numbers beyond the measured loads are obtained and sets one thread of BLAS in the commands that build and verify a passport. Release 0.2.13 publishes the passport of Qwen 4 35B A3B without its points; the calculation of a passport is that of 0.2.12, which this release does not change. Release 0.2.12 publishes the passport of GPT-4o without its points; the calculation of a passport is that of 0.2.11, which this release does not change. Release 0.2.11 publishes the measurement of GPT-5.4 mini with its points; the calculation of a passport is that of 0.2.10, which this release does not change. Release 0.2.10 publishes the passport of Laguna XS 2.1 without its points; the calculation of a passport is that of 0.2.9, which this release does not change. Release 0.2.9 publishes the passport of Llama 3 8B Instruct without its points; the calculation of a passport is that of 0.2.8, which this release does not change. Release 0.2.8 published the passport of Nemotron 3.5 Bolt E4B without its points and set the
 answers generated through the OpenAI API apart from the licence of the rest of the data
 ([license](#license)); the calculation of a passport is that of 0.2.6, and the numbers of the other
 passports do not change ([changelog](CHANGELOG.md)). Release 0.2.7 published the measurements of
